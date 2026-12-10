@@ -3,66 +3,80 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NC Test-style practice test</title>
-<meta name="claude:search" content="A practice test modeled on the NC Test online testing layout: students sign in, answer one item at a time with a passage pane, highlighter, answer eliminator, line reader, zoom and flag-for-review, then check a review screen and submit. At the end it shows a printable completion certificate with the student's name, time taken and score. Nothing is saved or sent anywhere.">
+<title>English II EOC practice test</title>
+<meta name="claude:search" content="An English II end-of-course practice test laid out like the NC Test online delivery window: students sign in, read a poem and an informational article in a left pane, answer multiple-choice questions and one written response using a highlighter, answer eliminator, line reader, zoom and flag-for-review, then review and submit. It produces a downloadable completion certificate image with the student's name, time taken, score and written response. Nothing is saved or sent.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm, institutional, exam-room plain; nothing that distracts a test taker.
    IDEA: a secure online test delivery window, then a paper completion certificate.
    PICTURE: the test window itself — toolbar, passage + item panes, numbered navigator.
    COLOUR and TYPE: slate-blue toolbar #1f3a64, white item panes, amber flag accent; Source Sans 3, Source Serif 4 on the certificate.
    LAYOUT: fixed top toolbar, split passage/question workspace, fixed bottom navigator. */
-:root{color-scheme:light dark;--bg:light-dark(#e9edf3,#10151d);--pane:light-dark(#fff,#18202b);--ink:light-dark(#14181f,#e6ebf2);--mute:light-dark(#5a6473,#9aa6b6);--bar:light-dark(#1f3a64,#16243a);--bar2:light-dark(#2c4c7e,#203453);--line:light-dark(#cfd6e0,#2c3846);--sel:light-dark(#dce8fb,#1f3a64);--selb:light-dark(#1f5fc4,#7fb0ff);--flag:#e0a100;--ok:light-dark(#1d7a3c,#5fd38a);--hl:light-dark(#fff07a,#7a6a00)}
+:root{color-scheme:light dark;--bg:light-dark(#e9edf3,#10151d);--pane:light-dark(#fff,#18202b);--ink:light-dark(#14181f,#e6ebf2);--mute:light-dark(#5a6473,#9aa6b6);--bar:light-dark(#1f3a64,#16243a);--bar2:light-dark(#2c4c7e,#203453);--line:light-dark(#cfd6e0,#2c3846);--sel:light-dark(#dce8fb,#1f3a64);--selb:light-dark(#1f5fc4,#7fb0ff);--flag:#e0a100;--ok:light-dark(#1d7a3c,#5fd38a);--bad:light-dark(#c62828,#ff7a7a);--hl:light-dark(#fff07a,#7a6a00)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
-button,input,select{font:inherit;color:inherit}
+button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--pane);padding:0 16px}
-button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid var(--selb);outline-offset:2px}
-.primary{background:var(--selb);color:#fff;border-color:transparent;font-weight:600}
-:root .primary{background:light-dark(#1f5fc4,#3b7be0)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--selb);outline-offset:2px}
+.primary{background:light-dark(#1f5fc4,#3b7be0);color:#fff;border-color:transparent;font-weight:600}
 .screen{display:none}.screen.on{display:block}
-.card{max-width:720px;margin:clamp(16px,6vh,72px) auto;background:var(--pane);border:1px solid var(--line);border-radius:10px;padding:clamp(20px,4vw,40px)}
+.card{max-width:760px;margin:clamp(16px,6vh,72px) auto;background:var(--pane);border:1px solid var(--line);border-radius:10px;padding:clamp(20px,4vw,40px)}
 .card h1{font-size:clamp(28px,4vw,38px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
 .sub{color:var(--mute);margin:0 0 24px}
 .field{display:grid;gap:6px;margin:0 0 18px}.field span{font-weight:600}
 .field input{min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-size:17px}
-.tools-list{display:grid;gap:10px;padding:0;list-style:none;margin:0 0 24px}
+.tools-list{display:grid;gap:0;padding:0;list-style:none;margin:0 0 24px}
 .tools-list li{display:grid;grid-template-columns:150px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
-.tools-list b{font-weight:600}
 .small{font-size:14px;color:var(--mute)}
-.err{color:#c62828;font-weight:600;min-height:1.5em}
+.err{color:var(--bad);font-weight:600;min-height:1.5em}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
 /* test window */
 #test.on{display:grid;grid-template-rows:auto 1fr auto;height:100dvh}
-.top{background:var(--bar);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px max(2vw,12px)}
+.top{background:var(--bar);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:8px max(2vw,12px)}
 .who{flex:1 1 240px;line-height:1.25}.who b{display:block;font-size:17px}.who span{font-size:14px;opacity:.85}
 .top button{background:var(--bar2);border-color:transparent;color:#fff;min-height:40px;padding:0 12px;font-size:15px}
 .top button[aria-pressed=true]{background:#fff;color:#1f3a64}
-.clock{font-variant-numeric:tabular-nums;font-size:15px;white-space:nowrap}
+.clock{font-variant-numeric:tabular-nums;white-space:nowrap}
 .work{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:12px max(2vw,12px);overflow:hidden}
-.work.split{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-.pane{background:var(--pane);border:1px solid var(--line);border-radius:8px;overflow:auto;padding:clamp(16px,2.4vw,28px);position:relative}
-.pane h2{font-size:20px;margin:0 0 12px}
-.passage p{margin:0 0 1em}
+.work.split{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.pane{background:var(--pane);border:1px solid var(--line);border-radius:8px;overflow:auto;padding:clamp(16px,2.4vw,28px)}
+.zoom1{font-size:19px}.zoom2{font-size:22px}
+.note{font-size:.9em;margin:0 0 10px}
+.ptitle{font-size:1.2em;line-height:1.25;margin:0 0 4px;text-align:center;text-wrap:balance}
+.byline{text-align:center;font-weight:600;font-style:italic;margin:0 0 18px}
+.para{display:grid;grid-template-columns:2.1em 1fr;gap:10px;margin:0 0 1em}
+.pn{width:1.9em;height:1.9em;border:1.5px solid currentColor;border-radius:50%;display:grid;place-items:center;font-size:.78em;font-weight:700;margin-top:.1em}
+.sh{font-weight:700;font-style:italic;margin:0 0 .8em}
+.poem{font-size:1em;line-height:1.6;margin:0 0 1em}
+.ln{display:grid;grid-template-columns:2.4em 1fr}
+.ln .no{font-weight:700;font-size:.8em;text-align:right;padding-right:.9em;padding-top:.15em}
+.gap{height:.9em}
+.fn{font-size:.85em;border-top:1px solid var(--line);padding-top:8px;margin-top:16px}
+.fn p{margin:0 0 4px}
 .qhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
-.qnum{font-weight:700;font-size:18px}
+.qnum{font-weight:700;font-size:1.05em}
 .flagbtn[aria-pressed=true]{background:var(--flag);border-color:var(--flag);color:#1b1300}
-.stem{margin:0 0 18px;font-size:1.05em}
-.hint{font-size:14px;color:var(--mute);margin:-8px 0 14px}
+.stem{margin:0 0 14px;font-size:1.05em}
+.quote{margin:0 0 18px;padding:10px 14px;border-left:4px solid var(--line);background:var(--bg);border-radius:0 6px 6px 0}
+.wdir{font-weight:700;margin:0 0 12px}
+.hint{font-size:.85em;color:var(--mute);margin:-6px 0 14px}
 .choices{display:grid;gap:10px}
 .choice{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;border:2px solid var(--line);border-radius:8px;padding:8px 8px 8px 12px;cursor:pointer;min-height:52px}
 .choice:hover{border-color:var(--selb)}
 .choice.sel{background:var(--sel);border-color:var(--selb)}
 .choice input{width:20px;height:20px;margin:0;accent-color:var(--selb)}
-.choice .let{font-weight:700;margin-right:6px}
+.let{font-weight:700;margin-right:8px}
 .choice.out .txt{text-decoration:line-through;opacity:.45}
 .strike{min-height:36px;width:36px;padding:0;font-size:18px;line-height:1;border-color:transparent;background:transparent;color:var(--mute)}
 .strike:hover{border-color:var(--line)}
 .answer-in{min-height:48px;width:min(320px,100%);padding:8px 12px;border:2px solid var(--line);border-radius:6px;background:var(--bg);font-size:18px}
+textarea.wr{width:100%;min-height:260px;padding:12px;border:2px solid var(--line);border-radius:8px;background:var(--bg);font-size:1em;line-height:1.5;resize:vertical}
+.wc{font-size:.85em;color:var(--mute);text-align:right;margin-top:4px}
 mark{background:var(--hl);color:inherit;padding:0 1px}
-.zoom1{font-size:19px}.zoom2{font-size:22px}
 .reader{position:fixed;left:0;right:0;height:2.2em;pointer-events:none;border-block:2px solid var(--selb);background:light-dark(rgba(31,95,196,.07),rgba(127,176,255,.1));box-shadow:0 0 0 100vmax light-dark(rgba(0,0,0,.28),rgba(0,0,0,.45));display:none;z-index:5}
 .nav{background:var(--pane);border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:8px max(2vw,12px)}
 .nums{display:flex;gap:6px;overflow-x:auto;flex:1;padding:4px 2px;scrollbar-width:thin}
@@ -71,35 +85,25 @@ mark{background:var(--hl);color:inherit;padding:0 1px}
 .num.cur{outline:3px solid var(--selb);outline-offset:-3px}
 .num.flg::after{content:"";position:absolute;top:3px;right:3px;width:9px;height:9px;border-radius:50%;background:var(--flag)}
 /* review */
-.legend{display:flex;flex-wrap:wrap;gap:14px;margin:0 0 16px;font-size:15px;color:var(--mute)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:0 0 24px}
-.grid button{display:flex;justify-content:space-between;align-items:center;text-align:left}
+.grid button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left}
 .grid .st{font-size:14px;color:var(--mute)}
-.grid .flg .st{color:var(--flag);font-weight:700}
-.grid .un{border-color:#c62828}
-.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
-dialog{border:1px solid var(--line);border-radius:10px;background:var(--pane);color:var(--ink);max-width:460px;padding:24px}
+.grid .flg .st{color:#a87800;font-weight:700}
+.grid .un{border-color:var(--bad)}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--pane);color:var(--ink);max-width:460px;width:calc(100% - 24px);padding:24px}
 dialog::backdrop{background:rgba(0,0,0,.5)}
 /* certificate */
-#cert.on{display:block;padding:clamp(12px,3vw,40px) 12px}
-.cert{max-width:860px;margin:0 auto;background:#fffdf7;color:#1b1f27;border:10px double #1f3a64;padding:clamp(22px,5vw,56px);text-align:center;position:relative}
-.cert .seal{width:88px;height:88px;margin:0 auto 10px}
-.cert h1{font:600 clamp(28px,5vw,46px)/1.05 "Source Serif 4",Georgia,serif;margin:0 0 6px;color:#1f3a64}
-.cert .lead{margin:0;color:#4a5260}
-.cert .name{font:600 clamp(28px,5vw,44px)/1.15 "Source Serif 4",Georgia,serif;margin:14px auto 6px;padding-bottom:6px;border-bottom:2px solid #1f3a64;display:inline-block;min-width:60%}
-.cert .tname{font-weight:700;font-size:20px;margin:4px 0 22px}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 20px}
-.stat{border:1px solid #cdd3dc;border-radius:8px;padding:12px 8px}
-.stat .k{font-size:13px;color:#5a6473}.stat .v{font-size:clamp(22px,4vw,32px);font-weight:700;white-space:nowrap;color:#1f3a64}
-.meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px;text-align:left;font-size:15px;margin:0 auto 18px;max-width:600px}
-.meta div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dotted #cdd3dc;padding:4px 0}
-.meta span:last-child{font-weight:600;text-align:right}
-.code{font:600 16px ui-monospace,Menlo,monospace;letter-spacing:.08em}
-.cert .foot{font-size:13px;color:#5a6473;margin:0}
-.certbar{max-width:860px;margin:16px auto 0;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+#cert.on{display:block;padding:clamp(12px,3vw,32px) 12px 40px}
+.certwrap{max-width:820px;margin:0 auto}
+.certhead{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:0 0 14px}
+.certhead h1{font-size:clamp(24px,3.4vw,32px);margin:0;line-height:1.15}
+#certImg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:4px;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.dlmsg{min-height:1.5em;font-weight:600;color:var(--ok);margin:10px 0 0}
+.help{background:var(--pane);border:1px solid var(--line);border-radius:8px;padding:14px 18px;margin:14px 0}
+.help p{margin:0 0 6px}.help p:last-child{margin:0}
 @media(max-width:760px){.work.split{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1.2fr)}.tools-list li{grid-template-columns:1fr;gap:2px}}
-@media(max-width:600px){.stats{grid-template-columns:minmax(0,1fr)}.meta{grid-template-columns:minmax(0,1fr)}.nav .lbl{display:none}}
-@media print{body{background:#fff}.screen:not(#cert),.certbar{display:none!important}#cert{padding:0}.cert{border-width:8px;max-width:none}}
+@media(max-width:600px){.nav .lbl{display:none}.top button{font-size:14px;padding:0 10px}}
+@media print{@page{margin:0.4in}body{background:#fff}.screen:not(#cert),.certhead,.help,.dlmsg{display:none!important}#cert{padding:0}#certImg{border:0;box-shadow:none}}
 @media(prefers-reduced-motion:no-preference){.choice{transition:background .12s,border-color .12s}}
 </style>
 </head>
@@ -125,17 +129,19 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   <div class="card">
     <h1 id="t2">Directions</h1>
     <p class="sub" id="introSub"></p>
+    <p id="introText"></p>
     <ul class="tools-list">
       <li><b>Back / Next</b><span>Move between questions. You can also jump to any question with the numbered buttons at the bottom.</span></li>
       <li><b>Flag for review</b><span>Marks a question you want to come back to. Flagged questions show a yellow dot.</span></li>
-      <li><b>Highlighter</b><span>Select words in a passage or question, then press Highlight. Press Clear highlights to remove them.</span></li>
+      <li><b>Highlight</b><span>Select words in a passage or question, then press Highlight. Clear removes them.</span></li>
       <li><b>Eliminate</b><span>Press the ✕ beside an answer choice to cross it out. Press it again to bring it back.</span></li>
-      <li><b>Line reader</b><span>Shades the screen except for a band that follows your pointer, to help you keep your place.</span></li>
+      <li><b>Line reader</b><span>Shades the screen except for a band that follows your pointer.</span></li>
       <li><b>Zoom</b><span>Makes the text larger.</span></li>
-      <li><b>Review &amp; submit</b><span>Shows which questions are answered, unanswered or flagged before you turn the test in.</span></li>
+      <li><b>Review</b><span>Shows which questions are answered, unanswered or flagged before you submit.</span></li>
     </ul>
     <p>Your time starts when you press <b>Begin test</b>.</p>
     <div class="row"><button class="primary" id="beginBtn">Begin test</button></div>
+    <p class="small" id="credits" style="margin-top:28px"></p>
   </div>
 </section>
 
@@ -144,7 +150,7 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   <header class="top">
     <div class="who"><b id="hdrName"></b><span id="hdrTest"></span></div>
     <button id="hlBtn" title="Highlight selected text">Highlight</button>
-    <button id="hlClear">Clear highlights</button>
+    <button id="hlClear">Clear</button>
     <button id="readerBtn" aria-pressed="false">Line reader</button>
     <button id="zoomBtn" aria-pressed="false">Zoom</button>
     <button id="clockBtn" aria-pressed="false" title="Show or hide elapsed time"><span class="clock" id="clock">Show time</span></button>
@@ -164,20 +170,30 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   <div class="card" style="max-width:860px">
     <h1 id="t4">Review your answers</h1>
     <p class="sub" id="revSum"></p>
-    <div class="legend"><span>Select a question to return to it.</span></div>
+    <p class="small">Select a question to return to it.</p>
     <div class="grid" id="revGrid"></div>
     <div class="row"><button id="backToTest">Return to test</button><button class="primary" id="submitBtn">Submit test</button></div>
   </div>
 </section>
 
 <!-- 5. Certificate -->
-<section id="cert" class="screen" aria-label="Certificate of completion">
-  <div class="cert" id="certBox"></div>
-  <div class="certbar">
-    <button class="primary" id="printBtn">Print certificate</button>
-    <button id="copyBtn">Copy summary</button>
+<section id="cert" class="screen" aria-labelledby="t5">
+  <div class="certwrap">
+    <div class="certhead">
+      <h1 id="t5">Your certificate</h1>
+      <div class="row">
+        <button class="primary" id="dlBtn">Download certificate</button>
+        <button id="printBtn">Print or save as PDF</button>
+      </div>
+    </div>
+    <p class="dlmsg" id="dlMsg" role="status"></p>
+    <img id="certImg" alt="">
+    <div class="help">
+      <p><b>To turn it in:</b> press <b>Download certificate</b>, then upload the PNG file from your Downloads folder to your class assignment.</p>
+      <p>If nothing downloads, right-click the certificate (on a phone or tablet, press and hold it) and choose <b>Save image</b>. On a Chromebook you can also press <b>Ctrl + Shift + Show windows</b> to take a screenshot.</p>
+      <p>Don't close this page until you have saved your certificate. It cannot be made again.</p>
+    </div>
   </div>
-  <p class="small" style="text-align:center" id="certNote">If printing doesn't open, take a screenshot of the certificate to turn in.</p>
 </section>
 
 <dialog id="confirmDlg">
@@ -191,8 +207,8 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   <h2 style="margin-top:0">Check a certificate code</h2>
   <p class="small">Type the values exactly as they appear on the student's certificate.</p>
   <label class="field"><span>Student name</span><input id="vName"></label>
-  <label class="field"><span>Points earned</span><input id="vScore" inputmode="numeric"></label>
-  <label class="field"><span>Time taken (as shown, e.g. 23m 05s)</span><input id="vTime"></label>
+  <label class="field"><span>Multiple-choice score (e.g. 11 / 14)</span><input id="vScore"></label>
+  <label class="field"><span>Time taken (e.g. 23m 05s)</span><input id="vTime"></label>
   <label class="field"><span>Submitted (as shown)</span><input id="vDate"></label>
   <label class="field"><span>Verification code</span><input id="vCode"></label>
   <p class="err" id="vOut" role="status"></p>
@@ -203,41 +219,92 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 /* =====================================================================
    EDIT YOUR TEST HERE
    ---------------------------------------------------------------------
-   type: "mc"     one correct choice        answer: index (0 = A)
-         "multi"  select all that apply      answer: [indexes]  (all-or-nothing)
-         "entry"  typed answer               answer: ["accepted", "answers"]
-   passage: id of a passage below (shows it in a left-hand pane)
-   points: optional, defaults to 1
+   Passages
+     kind:"poem"     lines: [...]  ("" = stanza break; every 5th line is numbered)
+     kind:"article"  paras: [...]  (each string is a numbered paragraph;
+                                    {h:"..."} is an unnumbered subheading)
+   Questions
+     type:"mc"       answer: "A" | "B" | "C" | "D"
+     type:"multi"    answer: ["A","C"]          (select all; all-or-nothing)
+     type:"entry"    answer: ["40", "40%"]      (typed short answer)
+     type:"written"  not auto-scored; the response prints on the certificate
+     passage: the passage id to show beside the question
+     quote: optional quoted text shown under the question
    ===================================================================== */
 const TEST = {
-  title: "Grade 8 Science — Practice Test",
-  accessCode: "",          // e.g. "LION42" to require a code at sign-in; "" for none
+  title: "English II — EOC Practice",
+  accessCode: "",          // e.g. "EDISON" to require a code at sign-in; "" for none
   secret: "change-me",     // any word; makes certificate codes unique to your copy
-  showMissedOnCertificate: false,
+  intro: "Read each selection and answer the questions that follow. For multiple-choice questions, choose the best answer. Question 15 asks you to answer in writing: type your answer in the box.",
+  credits: "Selections and questions are released items from the 2019 English II End-of-Course assessment, North Carolina Department of Public Instruction. “The City Planners” by Margaret Atwood, from The Circle Game, copyright © 1966 by Margaret Atwood, reprinted by permission of House of Anansi Press. Excerpt from “On Thomas Edison Bulb Anniversary, Lighting Breakthrough” by Marianne Lavelle, National Geographic News, February 11, 2011, copyright © 2011 Marianne Lavelle/National Geographic Image Collection, reprinted by permission.",
   passages: {
-    reef: { title: "Coral Reefs Under Stress", text: [
-      "Coral reefs cover less than one percent of the ocean floor, yet they support about a quarter of all known marine species. Reef-building corals are animals that live in partnership with tiny algae called zooxanthellae. The algae live inside the coral's tissue and use sunlight to make food through photosynthesis. In return, the coral gives the algae shelter and the carbon dioxide they need.",
-      "When ocean water stays warmer than normal for several weeks, corals become stressed and push the algae out of their tissue. Without the algae, the coral loses its color and most of its food supply. This is called coral bleaching. A bleached coral is still alive, and it can recover if temperatures return to normal quickly. If the warm water lasts too long, the coral starves and dies.",
-      "Scientists monitoring one reef recorded water temperature and the percent of coral that was bleached each month. In months when the average temperature was 28 °C, about 5% of the coral was bleached. When the average reached 30 °C, 40% was bleached, and at 31 °C, 70% was bleached."
-    ]}
+    planners: { kind:"poem", title:"The City Planners", by:"Margaret Atwood",
+      lines:[
+        "Cruising these residential Sunday","streets in dry August sunlight:","what offends us is","the sanities:",
+        "the houses in pedantic¹ rows, the planted","sanitary trees, assert","levelness of surface like a rebuke","to the dent in our car door.",
+        "No shouting here, or","shatter of glass; nothing more abrupt","than the rational whine of a power mower","cutting a straight swath in the discouraged grass.","",
+        "But though the driveways neatly","sidestep hysteria","by being even, the roofs all display","the same slant of avoidance to the hot sky,",
+        "certain things:","the smell of spilled oil a faint","sickness lingering in the garages,","a splash of paint on brick surprising as a bruise,",
+        "a plastic hose poised in a vicious","coil; even the too-fixed stare of the wide windows","",
+        "give momentary access to","the landscape behind or under","the future cracks in the plaster","",
+        "when the houses, capsized, will slide","obliquely into the clay seas, gradual as glaciers","that right now nobody notices.","",
+        "That is where the City Planners","with the insane faces of political conspirators","are scattered over unsurveyed","territories, concealed from each other,","each in his own private blizzard;","",
+        "guessing directions, they sketch","transitory² lines rigid as wooden borders","on a wall in the white vanishing air","",
+        "tracing the panic of suburb","order in a bland madness of snows."
+      ],
+      notes:["¹pedantic: unimaginative","²transitory: temporary, lasting only a short time"] },
+    edison: { kind:"article", note:"This text was published in 2011.",
+      title:"Excerpt from “On Thomas Edison Bulb Anniversary, Lighting Breakthrough”", by:"Marianne Lavelle",
+      paras:[
+        "Timed to mark the 131st anniversary of the invention of the lightbulb by Thomas Edison—General Electric (GE) on October 21, 2010 unveiled an illumination breakthrough: a high-efficiency LED bulb* that employs jet-engine technology to keep cool.",
+        "But while the company founded by Edison was announcing this highly technical development, its rivals were aiming at a lighting achievement by the end of 2010 that would be far more tangible to consumers—a high-efficiency LED bulb, bright enough for reading, that can be screwed into an ordinary home lamp socket.",
+        "Both Osram Sylvania and Philips had LED bulbs designed to replace the popular 60-watt incandescent bulb on store shelves at the end of 2010. GE had a 40-watt LED bulb on the market by the end of 2010, with its 60-watt entry to the market available by the end of 2011.",
+        "GE says its thermal management breakthrough is key for removing an obstacle to wider LED use. Because LEDs produce light through the movement of electrons through semiconductor material, they are sensitive to heat. “LEDs are basically chips you can use in your computer, and are temperature-sensitive,” says GE engineer Mehmet Arik, who led the cooling technology project. “The cooler you run them, the more efficiency you get.” GE said it has adapted airflow technology used in its aviation and energy businesses to achieve a low-cost solution in a small enough package to work in LED lighting.",
+        "GE said it was able to demonstrate the technology at work in a 1,500-lumen prototype—a bulb that stays cool while producing as much light as a 100-watt halogen bulb while using one-third of the energy. GE announced the development at a lighting symposium at the company’s research laboratories in upstate New York at an event to highlight the Edison lightbulb anniversary. To mark “Lighting Appreciation Day,” GE encouraged consumers to post photos or videos of their favorite lighting to the social networking site, Twitter, using the hashtag #weheartlighting.",
+        "But it was too early for GE’s development to be employed in the first generation of LED home bulbs that the company put on store shelves at the end of 2010, or in the 60-watt bulbs it will market in 2011, the company said.",
+        {h:"Replicating the Warmth of Thomas Edison’s Invention"},
+        "It hasn’t been easy to design an energy-efficient lighting appliance that consumers embrace as warmly as the gadget that Thomas Edison first fashioned 131 years ago in a Menlo Park, New Jersey, laboratory with carbonized thread from his wife’s sewing kit.",
+        "Edison’s technology so transformed the candlelit world that his lightbulb has stood for years as the iconic image of a new idea. And it’s a shape that 21st-century consumers are reluctant to leave behind, even though Edison’s incandescent lightbulb wastes energy by literally giving off more heat than light.",
+        "“We think consumers want a lightbulb that looks like a lightbulb,” says Stephanie Anderson, director of communications at Osram Sylvania, of Danvers, Massachusetts, part of Germany’s Siemens AG. Osram Sylvania already has had an LED bulb designed as a replacement for the 40-watt incandescent in Lowe’s stores for several months.",
+        "The twisty look of the main energy-saving home bulb now on the market, the compact-fluorescent (CFL), is seen by the lighting industry as one of a series of stumbling blocks that has prevented the product from gaining deep acceptance.",
+        "A U.S. government survey in 2009 found that only 11 percent of household sockets have CFLs. Even though CFLs easily save consumers money through lower utility bills, because they use 75 percent less energy than incandescent bulbs and last five years instead of a few months, consumers have numerous issues with the new bulbs: their color, premature burnout, the expense of dimmable CFLs, and the need to take extra care disposing of them because they contain a small amount of mercury.",
+        "Lighting experts tout long-lasting, ultra-low-energy light-emitting diodes (LEDs)—first seen as indicator lights on appliances—as the remedy for virtually all of these issues. LEDs are common in thousands of applications, from traffic lights to jumbo television screens to intense flashlights. Years of research have produced ever-brighter and ever-whiter LEDs, with lighting manufacturers now prepared to offer products they say are good enough for the living room lamp.",
+        "“Sixty watts is the holy grail of the LED replacement game,” says Anderson. “We are absolutely in a race to be the first to deliver America’s most popular lightbulb.”"
+      ],
+      notes:["*LED bulb: an energy-efficient lightbulb that lasts longer than traditional incandescent and fluorescent bulbs"] }
   },
   questions: [
-    { type:"mc", passage:"reef", stem:"According to the passage, what do zooxanthellae provide to corals?",
-      choices:["Shelter from predators","Food made through photosynthesis","Calcium for building skeletons","Protection from warm water"], answer:1 },
-    { type:"mc", passage:"reef", stem:"Which claim is best supported by the data in the last paragraph?",
-      choices:["Coral bleaching is caused by pollution.","As water temperature increases, the percent of bleached coral increases.","Corals bleach only when the water is colder than 28 °C.","Bleached coral always dies within one month."], answer:1 },
-    { type:"multi", passage:"reef", stem:"Which TWO statements describe the relationship between corals and zooxanthellae?",
-      choices:["Both organisms benefit.","The algae harm the coral.","The coral supplies carbon dioxide to the algae.","The algae compete with the coral for sunlight.","The coral eats the algae for food."], answer:[0,2] },
-    { type:"entry", passage:"reef", stem:"Based on the data, what percent of coral was bleached when the average water temperature was 30 °C? Enter a number only.",
-      answer:["40","40%"] },
-    { type:"mc", stem:"A student pushes a 10 kg box with a force of 50 N. Friction is ignored. What is the acceleration of the box?",
-      choices:["0.2 m/s²","5 m/s²","40 m/s²","500 m/s²"], answer:1 },
-    { type:"mc", stem:"Which change is an example of a chemical change?",
-      choices:["Ice melting in a glass","Sugar dissolving in water","Iron nail rusting outdoors","Paper being cut into pieces"], answer:2 },
-    { type:"multi", stem:"Select ALL of the following that are renewable energy resources.",
-      choices:["Wind","Coal","Solar","Natural gas","Geothermal"], answer:[0,2,4] },
-    { type:"mc", stem:"Which layer of Earth is made mostly of liquid iron and nickel?",
-      choices:["Crust","Mantle","Outer core","Inner core"], answer:2 }
+    { type:"mc", passage:"planners", stem:"How does the poet’s use of the words sanities, levelness, and rational affect the tone of the poem?",
+      choices:["She purposefully chooses words which are nostalgic and remind the audience of the past.","She purposefully chooses words which convey a sense of urgency about urban problems.","She purposefully chooses words which will persuade and advise the audience against spontaneity.","She purposefully chooses words which sound neutral to convey the idea of uniformity in suburban life."], answer:"D" },
+    { type:"mc", passage:"planners", stem:"What does the phrase “rational whine” mean in line 11?",
+      choices:["unusual designs","a broken machine","a routine activity","unseen distractions"], answer:"C" },
+    { type:"mc", passage:"planners", stem:"What is the purpose of the figurative language in lines 11–12?",
+      choices:["to show how much the speaker dislikes yard work","to show how badly the landscape has been maintained","to show how the equipment is unable to operate correctly","to show how nature is not easily forced into a pattern"], answer:"D" },
+    { type:"mc", passage:"planners", stem:"Which phrase provides a contrast to the uniformity of the neighborhood?",
+      choices:["“the roofs all display / the same slant of avoidance”","“a splash of paint on brick surprising as a bruise”","“a plastic hose poised in a vicious / coil”","“the too-fixed stare of the wide windows”"], answer:"B" },
+    { type:"mc", passage:"planners", stem:"How does the poem’s structure reveal conflicts between the ideals of the speaker and those of the City Planners?",
+      choices:["The speaker’s complaints in the opening stanzas transition to the adverse description of the City Planners in the last stanzas.","Each stanza provides lengthy descriptions of the City Planners’ thoughts and minimal descriptions of the speaker’s motivations.","The long stanzas reveal positive memories for the speaker, and the short stanzas convey negative remarks about the City Planners.","Each stanza presents an unbiased view of the speaker’s emotions and then a biased interpretation of the City Planners’ actions."], answer:"A" },
+    { type:"mc", passage:"planners", stem:"How does the poet’s use of personification affect the poem?",
+      choices:["It directs the focus to the condition of the streets.","It introduces a sense of suspense and a negative tone.","It reinforces the sympathetic and emotional mood.","It causes curiosity about what will happen to the houses."], answer:"B" },
+    { type:"mc", passage:"edison", stem:"Which detail states where the central idea of the text emerges?",
+      choices:["“It hasn’t been easy to design an energy-efficient lighting appliance that consumers embrace as warmly as the gadget that Thomas Edison first fashioned 131 years ago in a Menlo Park, New Jersey, laboratory with carbonized thread from his wife’s sewing kit.”","“Edison’s technology so transformed the candlelit world that his lightbulb has stood for years as the iconic image of a new idea. And it’s a shape that 21st-century consumers are reluctant to leave behind, even though Edison’s incandescent lightbulb wastes energy by literally giving off more heat than light.”","“ ‘We think consumers want a lightbulb that looks like a lightbulb,’ says Stephanie Anderson, director of communications at Osram Sylvania, of Danvers, Massachusetts, part of Germany’s Siemens AG. Osram Sylvania already has had an LED bulb designed as a replacement for the 40-watt incandescent in Lowe’s stores for several months.”","“The twisty look of the main energy-saving home bulb now on the market, the compact-fluorescent (CFL), is seen by the lighting industry as one of a series of stumbling blocks that has prevented the product from gaining deep acceptance.”"], answer:"A" },
+    { type:"mc", passage:"edison", stem:"What does the word fashioned mean in paragraph 7?",
+      choices:["inhibited","envisioned","demolished","formulated"], answer:"D" },
+    { type:"mc", passage:"edison", stem:"Which statement from the text supports the author’s claim in paragraph 7?",
+      choices:["“The twisty look of the main energy-saving home bulb now on the market, the compact-fluorescent (CFL), is seen by the lighting industry as one of a series of stumbling blocks that has prevented the product from gaining deep acceptance.”","“A U.S. government survey in 2009 found that only 11 percent of household sockets have CFLs.”","“Lighting experts tout long-lasting, ultra-low-energy light-emitting diodes (LEDs)—first seen as indicator lights on appliances—as the remedy for virtually all of these issues.”","“Years of research have produced ever-brighter and ever-whiter LEDs, with lighting manufacturers now prepared to offer products they say are good enough for the living room lamp.”"], answer:"A" },
+    { type:"mc", passage:"edison", stem:"What can be inferred from the sentence below in paragraph 8?",
+      quote:"“Edison’s technology so transformed the candlelit world that his lightbulb has stood for years as the iconic image of a new idea.”",
+      choices:["The lightbulb produces a significant amount of energy.","The lightbulb represents any fresh and original concept.","The lightbulb has come to represent hope.","The lightbulb has replaced the candle."], answer:"B" },
+    { type:"mc", passage:"edison", stem:"What is the effect of the metaphor in paragraph 13?",
+      quote:"“ ‘Sixty watts is the holy grail of the LED replacement game.’ ”",
+      choices:["It indicates just how far companies will go to win.","It signifies the ultimate goal of the energy companies.","It shows what is no longer desirable in the energy industry.","It marks the competitive nature of energy-related technology."], answer:"B" },
+    { type:"mc", passage:"edison", stem:"What detail from the text supports the author’s claim that General Electric’s high-efficiency LED bulb is an illumination breakthrough?",
+      choices:["“ ‘LEDs are basically chips you can use in your computer, and are temperature-sensitive.’ ”","“Edison’s technology so transformed the candlelit world that his lightbulb has stood for years as the iconic image of a new idea.”","“ ‘We think consumers want a lightbulb that looks like a lightbulb.’ ”","“Lighting experts tout long-lasting, ultra-low-energy light-emitting diodes (LEDs)—first seen as indicator lights on appliances—as the remedy for virtually all of these issues.”"], answer:"D" },
+    { type:"mc", passage:"edison", stem:"For what purpose did the author include information about Edison’s “candlelit world” crafted “with carbonized thread from his wife’s sewing kit”?",
+      choices:["to remind the audience that consumers are frugal people who prefer inexpensive products","to remind the audience that consumers are younger people who prefer modern goods","to remind the audience that consumers are basic people who prefer simple designs","to remind the audience that consumers are older people who prefer new technology"], answer:"C" },
+    { type:"mc", passage:"edison", stem:"How did the author make the connection between Edison’s lightbulb and the high-efficiency lighting choices available today?",
+      choices:["by evaluating the current experts’ solution for most of the problematic issues with the incandescent lightbulb","by contrasting the benefits of innovative lighting technology with the popularity of traditional lighting","by outlining the development of technology that transformed the world’s lighting preferences from candles to LEDs","by reporting on Osram Sylvania and Philips’s announcement of a breakthrough jet-engine technology to keep LED bulbs cool"], answer:"B" },
+    { type:"written", passage:"edison", points:2, stem:"Explain the importance of lightbulb shape for future bulb development. Use one example from the text and include how the textual evidence supports your answer." }
   ]
 };
 /* ===================================================================== */
@@ -245,7 +312,11 @@ const TEST = {
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const Q = TEST.questions, N = Q.length, LET = "ABCDEFGHIJ";
-const S = { name:"", klass:"", start:0, end:0, cur:0, ans:Array(N).fill(null), flag:new Set(), out:Q.map(()=>new Set()), hl:{}, leaves:0, showClock:false, reader:false, zoom:0, done:false };
+const idx = a => typeof a === "string" ? LET.indexOf(a.toUpperCase()) : a;
+const S = { name:"", klass:"", start:0, end:0, cur:0, ans:Array(N).fill(null), flag:new Set(), out:Q.map(()=>new Set()), hl:{}, leaves:0, showClock:false, reader:false, zoom:0, done:false, blob:null };
+
+let dl = null;  // Claude artifact download capability, when the page runs there
+try { if (window.claude && typeof claude.use === "function") claude.use("downloads").then(d => { dl = d; }).catch(() => {}); } catch (e) {}
 
 const show = id => { document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id)); window.scrollTo(0,0); };
 const fmtDur = ms => { const t = Math.round(ms/1000), h = Math.floor(t/3600), m = Math.floor(t%3600/60), s = t%60;
@@ -253,18 +324,23 @@ const fmtDur = ms => { const t = Math.round(ms/1000), h = Math.floor(t/3600), m 
 const fmtWhen = d => d.toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"}) + ", " + d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});
 const hash = str => { let h = 0x811c9dc5; for (const ch of str) { h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; }
   return h.toString(36).toUpperCase().padStart(7,"0").slice(-7); };
-const certCode = (name, pts, time, when) => hash([TEST.secret, name.trim().toLowerCase().replace(/\s+/g," "), String(pts).trim(), time.trim(), when.trim()].join("|"));
-const answered = i => { const a = S.ans[i]; return Array.isArray(a) ? a.length > 0 : a !== null && a !== ""; };
+const normScore = s => String(s).replace(/\s+/g,"");
+const certCode = (name, score, time, when) => hash([TEST.secret, name.trim().toLowerCase().replace(/\s+/g," "), normScore(score), time.trim(), when.trim()].join("|"));
+const words = t => (String(t || "").trim().match(/\S+/g) || []).length;
+const answered = i => { const a = S.ans[i]; return Array.isArray(a) ? a.length > 0 : a !== null && String(a).trim() !== ""; };
 
-/* --- sign in --- */
+/* --- sign in & directions --- */
+const autoN = Q.filter(q => q.type !== "written").length;
 $("#testSub").textContent = TEST.title + " · " + N + " questions";
 $("#codeField").hidden = !TEST.accessCode;
+$("#credits").textContent = TEST.credits || "";
+$("#introText").textContent = TEST.intro || "";
 $("#signinForm").addEventListener("submit", e => {
   e.preventDefault();
   const n = $("#fName").value.trim();
   if (n.split(/\s+/).length < 2) { $("#signErr").textContent = "Enter your first and last name."; return; }
   if (TEST.accessCode && $("#fCode").value.trim().toUpperCase() !== TEST.accessCode.toUpperCase()) { $("#signErr").textContent = "That access code is not correct."; return; }
-  S.name = n; S.klass = $("#fClass").value.trim();
+  S.name = n.replace(/\s+/g," "); S.klass = $("#fClass").value.trim();
   $("#introSub").textContent = TEST.title + " · " + N + " questions";
   show("intro"); $("#beginBtn").focus();
 });
@@ -274,22 +350,45 @@ $("#beginBtn").addEventListener("click", () => {
   show("test"); render(); tick(); setInterval(tick, 1000);
 });
 
+/* --- passages --- */
+function passageHTML(id) {
+  const p = TEST.passages[id]; let h = "";
+  if (p.note) h += `<p class="note">${esc(p.note)}</p>`;
+  h += `<h2 class="ptitle">${esc(p.title)}</h2>${p.by ? `<p class="byline">by ${esc(p.by)}</p>` : ""}`;
+  if (p.kind === "poem") {
+    let n = 0;
+    h += `<div class="poem">` + p.lines.map(l => l === "" ? `<div class="gap"></div>` :
+      `<div class="ln"><span class="no">${++n % 5 === 0 ? n : ""}</span><span>${esc(l)}</span></div>`).join("") + `</div>`;
+  } else {
+    let n = 0;
+    h += p.paras.map(x => typeof x === "object" ? `<p class="sh">${esc(x.h)}</p>` :
+      `<div class="para"><span class="pn" aria-label="Paragraph ${++n}">${n}</span><p style="margin:0">${esc(x)}</p></div>`).join("");
+  }
+  if (p.notes) h += `<div class="fn">${p.notes.map(f => `<p>${esc(f)}</p>`).join("")}</div>`;
+  return h;
+}
+
 /* --- test rendering --- */
 function render() {
-  const q = Q[S.cur], p = q.passage && TEST.passages[q.passage], i = S.cur;
-  const work = $("#work");
-  work.className = "work" + (p ? " split" : "") + (S.zoom ? " zoom" + S.zoom : "");
+  const q = Q[S.cur], i = S.cur, work = $("#work"), samePassage = work.dataset.p === (q.passage || "");
+  const keepScroll = samePassage ? work.querySelector(".passage")?.scrollTop : 0;
+  work.className = "work" + (q.passage ? " split" : "") + (S.zoom ? " zoom" + S.zoom : "");
+  work.dataset.p = q.passage || "";
   let h = "";
-  if (p) h += `<article class="pane passage" data-k="p:${esc(q.passage)}"><h2>${esc(p.title)}</h2>${p.text.map(t => `<p>${esc(t)}</p>`).join("")}</article>`;
-  h += `<section class="pane"><div class="qhead"><span class="qnum">Question ${i+1} of ${N}</span>
-    <button class="flagbtn" id="flagBtn" aria-pressed="${S.flag.has(i)}">${S.flag.has(i) ? "Flagged" : "Flag for review"}</button></div>
-    <div class="stem" data-k="q:${i}">${esc(q.stem)}</div>`;
-  if (q.type === "entry") {
+  if (q.passage) h += `<article class="pane passage" data-k="p:${esc(q.passage)}" aria-label="Passage">${passageHTML(q.passage)}</article>`;
+  h += `<section class="pane qpane"><div class="qhead"><span class="qnum">Question ${i+1} of ${N}</span>
+    <button class="flagbtn" id="flagBtn" aria-pressed="${S.flag.has(i)}">${S.flag.has(i) ? "Flagged" : "Flag for review"}</button></div>`;
+  if (q.type === "written") h += `<p class="wdir">This question requires you to answer in writing. Type your answer in the box below.</p>`;
+  h += `<div class="stem" data-k="q:${i}">${esc(q.stem)}</div>`;
+  if (q.quote) h += `<div class="quote" data-k="qq:${i}">${esc(q.quote)}</div>`;
+  if (q.type === "written") {
+    h += `<label class="small" for="wr">Your answer</label><textarea class="wr" id="wr" spellcheck="false">${esc(S.ans[i] ?? "")}</textarea><div class="wc" id="wc">${words(S.ans[i])} words</div>`;
+  } else if (q.type === "entry") {
     h += `<label class="small" for="entry">Your answer</label><br><input class="answer-in" id="entry" autocomplete="off" value="${esc(S.ans[i] ?? "")}">`;
   } else {
-    if (q.type === "multi") h += `<p class="hint">Select all correct answers.</p>`;
     const multi = q.type === "multi";
-    h += `<div class="choices" role="${multi ? "group" : "radiogroup"}">` + q.choices.map((c, j) => {
+    if (multi) h += `<p class="hint">Select all correct answers.</p>`;
+    h += `<div class="choices" role="${multi ? "group" : "radiogroup"}" aria-label="Answer choices">` + q.choices.map((c, j) => {
       const sel = multi ? (S.ans[i] || []).includes(j) : S.ans[i] === j, out = S.out[i].has(j);
       return `<label class="choice${sel ? " sel" : ""}${out ? " out" : ""}">
         <input type="${multi ? "checkbox" : "radio"}" name="c${i}" value="${j}"${sel ? " checked" : ""}>
@@ -297,9 +396,9 @@ function render() {
         <button type="button" class="strike" data-j="${j}" aria-label="${out ? "Restore" : "Eliminate"} choice ${LET[j]}" title="${out ? "Restore" : "Eliminate"}">✕</button></label>`;
     }).join("") + `</div>`;
   }
-  h += `</section>`;
-  work.innerHTML = h;
+  work.innerHTML = h + `</section>`;
   work.querySelectorAll("[data-k]").forEach(el => { if (S.hl[el.dataset.k]) el.innerHTML = S.hl[el.dataset.k]; });
+  const ps = work.querySelector(".passage"); if (ps) ps.scrollTop = keepScroll || 0;
   $("#prevBtn").disabled = i === 0; $("#nextBtn").disabled = i === N - 1;
   renderNums();
 }
@@ -308,7 +407,7 @@ function renderNums() {
     aria-label="Question ${j+1}${answered(j) ? ", answered" : ", not answered"}${S.flag.has(j) ? ", flagged" : ""}"${j === S.cur ? ' aria-current="step"' : ""}>${j+1}</button>`).join("");
   $("#nums .cur")?.scrollIntoView({block:"nearest", inline:"nearest"});
 }
-const go = j => { S.cur = Math.max(0, Math.min(N - 1, j)); render(); $("#work .pane:last-child")?.scrollTo(0,0); };
+const go = j => { S.cur = Math.max(0, Math.min(N - 1, j)); render(); $("#work .qpane")?.scrollTo(0,0); };
 
 $("#work").addEventListener("click", e => {
   const st = e.target.closest(".strike");
@@ -323,7 +422,10 @@ $("#work").addEventListener("change", e => {
   else S.ans[S.cur] = j;
   S.out[S.cur].delete(j); render();
 });
-$("#work").addEventListener("input", e => { if (e.target.id === "entry") { S.ans[S.cur] = e.target.value; renderNums(); } });
+$("#work").addEventListener("input", e => {
+  if (e.target.id === "entry" || e.target.id === "wr") { S.ans[S.cur] = e.target.value; renderNums(); }
+  if (e.target.id === "wr") $("#wc").textContent = words(e.target.value) + " words";
+});
 $("#prevBtn").addEventListener("click", () => go(S.cur - 1));
 $("#nextBtn").addEventListener("click", () => go(S.cur + 1));
 $("#nums").addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) go(+b.dataset.go); });
@@ -332,21 +434,19 @@ $("#nums").addEventListener("click", e => { const b = e.target.closest("[data-go
 $("#hlBtn").addEventListener("mousedown", e => e.preventDefault()); // keep the selection
 $("#hlBtn").addEventListener("click", () => {
   const sel = window.getSelection(); if (!sel.rangeCount || sel.isCollapsed) return;
-  const r = sel.getRangeAt(0), host = r.commonAncestorContainer.nodeType === 1 ? r.commonAncestorContainer.closest("[data-k]") : r.commonAncestorContainer.parentElement.closest("[data-k]");
+  const r = sel.getRangeAt(0), c = r.commonAncestorContainer, host = (c.nodeType === 1 ? c : c.parentElement).closest("[data-k]");
   if (!host) return;
   const walker = document.createTreeWalker(host, NodeFilter.SHOW_TEXT), nodes = [];
   while (walker.nextNode()) if (r.intersectsNode(walker.currentNode)) nodes.push(walker.currentNode);
   for (const n of nodes) {
-    let s = n === r.startContainer ? r.startOffset : 0, f = n === r.endContainer ? r.endOffset : n.length;
-    if (f <= s || n.parentElement.tagName === "MARK") continue;
+    const s = n === r.startContainer ? r.startOffset : 0, f = n === r.endContainer ? r.endOffset : n.length;
+    if (f <= s || n.parentElement.tagName === "MARK" || n.parentElement.classList.contains("no") || n.parentElement.classList.contains("pn")) continue;
     const mid = n.splitText(s); mid.splitText(f - s);
     const m = document.createElement("mark"); mid.replaceWith(m); m.append(mid);
   }
   sel.removeAllRanges(); S.hl[host.dataset.k] = host.innerHTML;
 });
-$("#hlClear").addEventListener("click", () => {
-  $("#work").querySelectorAll("[data-k]").forEach(el => delete S.hl[el.dataset.k]); render();
-});
+$("#hlClear").addEventListener("click", () => { $("#work").querySelectorAll("[data-k]").forEach(el => delete S.hl[el.dataset.k]); $("#work").dataset.p = "x"; render(); });
 const reader = $("#reader");
 $("#readerBtn").addEventListener("click", e => { S.reader = !S.reader; e.currentTarget.setAttribute("aria-pressed", S.reader); reader.style.display = S.reader ? "block" : "none"; });
 document.addEventListener("pointermove", e => { if (S.reader) reader.style.top = (e.clientY - reader.offsetHeight / 2) + "px"; });
@@ -354,7 +454,7 @@ $("#zoomBtn").addEventListener("click", e => { S.zoom = (S.zoom + 1) % 3; e.curr
 $("#clockBtn").addEventListener("click", e => { S.showClock = !S.showClock; e.currentTarget.setAttribute("aria-pressed", S.showClock); tick(); });
 function tick() { if (!S.done) $("#clock").textContent = S.showClock ? fmtDur(Date.now() - S.start) : "Show time"; }
 document.addEventListener("visibilitychange", () => { if (document.hidden && S.start && !S.done) S.leaves++; });
-window.addEventListener("beforeunload", e => { if (S.start && !S.done) { e.preventDefault(); e.returnValue = ""; } });
+window.addEventListener("beforeunload", e => { if (S.start && !S.blob) { e.preventDefault(); e.returnValue = ""; } });
 
 /* --- review & submit --- */
 $("#reviewBtn").addEventListener("click", () => {
@@ -375,38 +475,116 @@ $("#noBtn").addEventListener("click", () => $("#confirmDlg").close());
 $("#yesBtn").addEventListener("click", () => { $("#confirmDlg").close(); finish(); });
 
 function correct(q, a) {
-  if (q.type === "mc") return a === q.answer;
-  if (q.type === "multi") return Array.isArray(a) && a.length === q.answer.length && q.answer.every(x => a.includes(x));
+  if (q.type === "mc") return a === idx(q.answer);
+  if (q.type === "multi") { const k = q.answer.map(idx); return Array.isArray(a) && a.length === k.length && k.every(x => a.includes(x)); }
   const norm = v => String(v ?? "").trim().toLowerCase().replace(/[\s,]/g, "");
   return q.answer.some(x => norm(x) === norm(a) || (norm(a) !== "" && !isNaN(norm(a)) && parseFloat(norm(x)) === parseFloat(norm(a))));
 }
-function finish() {
-  S.done = true; S.end = Date.now();
-  let pts = 0, max = 0; const missed = [];
-  Q.forEach((q, i) => { const w = q.points ?? 1; max += w; if (correct(q, S.ans[i])) pts += w; else missed.push(i + 1); });
-  const pct = Math.round(pts / max * 100), time = fmtDur(S.end - S.start), when = fmtWhen(new Date(S.end));
-  const code = certCode(S.name, pts, time, when);
-  const seal = `<svg class="seal" viewBox="0 0 100 100" aria-hidden="true"><g fill="#1f3a64">${Array.from({length:24},(_,k)=>`<path d="M50 2 L55 14 L45 14Z" transform="rotate(${k*15} 50 50)"/>`).join("")}</g>
-    <circle cx="50" cy="50" r="36" fill="#1f3a64"/><circle cx="50" cy="50" r="30" fill="none" stroke="#e0a100" stroke-width="2"/>
-    <path d="M36 51 l9 9 l19 -21" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-  const row = (k, v, cls="") => `<div><span>${k}</span><span class="${cls}">${esc(v)}</span></div>`;
-  $("#certBox").innerHTML = `${seal}<h1>Certificate of Completion</h1><p class="lead">This certifies that</p>
-    <div class="name">${esc(S.name)}</div><p class="lead">completed the practice test</p><p class="tname">${esc(TEST.title)}</p>
-    <div class="stats"><div class="stat"><div class="k">Score</div><div class="v">${pct}%</div></div>
-      <div class="stat"><div class="k">Points earned</div><div class="v">${pts} / ${max}</div></div>
-      <div class="stat"><div class="k">Time taken</div><div class="v">${time}</div></div></div>
-    <div class="meta">${row("Teacher / class", S.klass || "—")}${row("Questions answered", `${Q.filter((_, i) => answered(i)).length} of ${N}`)}
-      ${row("Started", fmtWhen(new Date(S.start)))}${row("Submitted", when)}
-      ${row("Left the test window", S.leaves + (S.leaves === 1 ? " time" : " times"))}${row("Verification code", code, "code")}
-      ${TEST.showMissedOnCertificate ? row("Questions missed", missed.join(", ") || "None") : ""}</div>
-    <p class="foot">Practice test only. No answers or scores were saved or sent.</p>`;
-  S.summary = `${S.name}${S.klass ? " (" + S.klass + ")" : ""} — ${TEST.title}\nScore: ${pct}% (${pts}/${max})\nTime taken: ${time}\nStarted: ${fmtWhen(new Date(S.start))}\nSubmitted: ${when}\nLeft test window: ${S.leaves}\nVerification code: ${code}`;
-  show("cert");
+
+/* --- certificate (drawn as an image so it can be downloaded or saved) --- */
+function wrap(ctx, text, maxW) {
+  const out = [];
+  for (const para of String(text).split(/\n/)) {
+    let line = "";
+    for (const w of para.split(/\s+/).filter(Boolean)) {
+      const t = line ? line + " " + w : w;
+      if (ctx.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t;
+    }
+    out.push(line);
+  }
+  return out;
 }
-$("#printBtn").addEventListener("click", () => { try { window.print(); } catch (e) {} });
-$("#copyBtn").addEventListener("click", async e => {
-  try { await navigator.clipboard.writeText(S.summary); e.currentTarget.textContent = "Copied"; } catch (err) { e.currentTarget.textContent = "Copy not allowed here"; }
+async function drawCertificate(d) {
+  try { await Promise.all(['600 40px "Source Serif 4"','400 30px "Source Sans 3"','700 30px "Source Sans 3"','italic 400 30px "Source Sans 3"'].map(f => document.fonts.load(f))); } catch (e) {}
+  const W = 1700, M = 150, SERIF = '"Source Serif 4", Georgia, serif', SANS = '"Source Sans 3", Arial, sans-serif', NAVY = "#1f3a64", GREY = "#4a5260";
+  const c = document.createElement("canvas"), x = c.getContext("2d");
+  x.font = `400 30px ${SANS}`;
+  const wrLines = d.written ? wrap(x, d.written.text || "(No response)", W - 2*M - 40) : [];
+  x.font = `italic 400 26px ${SANS}`;
+  const wrPrompt = d.written ? wrap(x, d.written.prompt, W - 2*M - 40) : [];
+  const H = Math.max(2200, 1640 + (d.written ? 150 + wrPrompt.length * 36 + wrLines.length * 44 : 0) + 160);
+  c.width = W; c.height = H; x.font = `400 30px ${SANS}`;
+  x.fillStyle = "#fffdf7"; x.fillRect(0, 0, W, H);
+  x.strokeStyle = NAVY; x.lineWidth = 14; x.strokeRect(40, 40, W - 80, H - 80); x.lineWidth = 4; x.strokeRect(70, 70, W - 140, H - 140);
+  const cx = W / 2; x.textAlign = "center"; x.textBaseline = "alphabetic";
+  // seal
+  x.fillStyle = NAVY; x.beginPath();
+  for (let k = 0; k < 48; k++) { const a = k * Math.PI / 24, r = k % 2 ? 92 : 104; x.lineTo(cx + r * Math.cos(a), 250 + r * Math.sin(a)); }
+  x.fill(); x.strokeStyle = "#e0a100"; x.lineWidth = 5; x.beginPath(); x.arc(cx, 250, 74, 0, 7); x.stroke();
+  x.strokeStyle = "#fff"; x.lineWidth = 14; x.lineCap = "round"; x.lineJoin = "round"; x.beginPath(); x.moveTo(cx - 36, 252); x.lineTo(cx - 10, 278); x.lineTo(cx + 40, 222); x.stroke();
+  x.fillStyle = NAVY; x.font = `600 92px ${SERIF}`; x.fillText("Certificate of Completion", cx, 470);
+  x.fillStyle = GREY; x.font = `400 36px ${SANS}`; x.fillText("This certifies that", cx, 545);
+  x.fillStyle = "#1b1f27"; let ns = 104; x.font = `600 ${ns}px ${SERIF}`;
+  while (x.measureText(d.name).width > W - 2*M && ns > 50) { ns -= 4; x.font = `600 ${ns}px ${SERIF}`; }
+  x.fillText(d.name, cx, 680);
+  x.strokeStyle = NAVY; x.lineWidth = 3; x.beginPath(); x.moveTo(cx - 520, 715); x.lineTo(cx + 520, 715); x.stroke();
+  x.fillStyle = GREY; x.font = `400 36px ${SANS}`; x.fillText("completed the practice test", cx, 785);
+  x.fillStyle = "#1b1f27"; x.font = `700 48px ${SANS}`; x.fillText(d.test, cx, 855);
+  // stat boxes
+  const bw = (W - 2*M - 60) / 3, stats = [["Multiple-choice score", d.score], ["Percent correct", d.pct + "%"], ["Time taken", d.time]];
+  stats.forEach(([k, v], i) => {
+    const bx = M + i * (bw + 30);
+    x.strokeStyle = "#cdd3dc"; x.lineWidth = 2; x.beginPath(); x.roundRect ? x.roundRect(bx, 920, bw, 190, 14) : x.rect(bx, 920, bw, 190); x.stroke();
+    x.fillStyle = "#5a6473"; x.font = `400 30px ${SANS}`; x.fillText(k, bx + bw/2, 975);
+    x.fillStyle = NAVY; x.font = `700 72px ${SANS}`; x.fillText(v, bx + bw/2, 1070);
+  });
+  // details
+  const rows = [["Teacher / class", d.klass || "—"], ["Questions answered", d.answered], ["Started", d.started], ["Submitted", d.when],
+                ["Left the test window", d.leaves], ["Verification code", d.code]];
+  const cw = (W - 2*M - 60) / 2; x.textBaseline = "alphabetic";
+  rows.forEach(([k, v], i) => {
+    const col = i % 2, rx = M + col * (cw + 60), ry = 1200 + Math.floor(i / 2) * 70;
+    x.textAlign = "left"; x.fillStyle = "#5a6473"; x.font = `400 30px ${SANS}`; x.fillText(k, rx, ry);
+    x.textAlign = "right"; x.fillStyle = "#1b1f27"; x.font = k === "Verification code" ? `700 34px ui-monospace, Menlo, monospace` : `700 30px ${SANS}`; x.fillText(v, rx + cw, ry);
+    x.strokeStyle = "#cdd3dc"; x.setLineDash([3, 6]); x.beginPath(); x.moveTo(rx, ry + 20); x.lineTo(rx + cw, ry + 20); x.stroke(); x.setLineDash([]);
+  });
+  let y = 1490; x.textAlign = "left";
+  if (d.written) {
+    x.fillStyle = NAVY; x.font = `700 36px ${SANS}`; x.fillText(`Written response — Question ${d.written.n} (scored by teacher, 0–${d.written.points} points)`, M, y);
+    y += 50; x.fillStyle = "#5a6473"; x.font = `italic 400 26px ${SANS}`; wrPrompt.forEach(l => { x.fillText(l, M + 20, y); y += 36; });
+    y += 14; const boxTop = y - 10;
+    x.fillStyle = "#1b1f27"; x.font = `400 30px ${SANS}`; y += 30; wrLines.forEach(l => { x.fillText(l, M + 20, y); y += 44; });
+    x.strokeStyle = "#cdd3dc"; x.lineWidth = 2; x.strokeRect(M, boxTop, W - 2*M, y - boxTop);
+    y += 30;
+  }
+  x.textAlign = "center"; x.fillStyle = "#5a6473"; x.font = `400 26px ${SANS}`;
+  x.fillText("Practice test only. No answers or scores were saved or sent.", cx, H - 120);
+  return await new Promise(res => c.toBlob(res, "image/png"));
+}
+
+async function finish() {
+  S.done = true; S.end = Date.now();
+  let pts = 0, max = 0, written = null;
+  Q.forEach((q, i) => {
+    if (q.type === "written") { written = { n: i + 1, prompt: q.stem, text: String(S.ans[i] || "").trim(), points: q.points ?? 2 }; return; }
+    const w = q.points ?? 1; max += w; if (correct(q, S.ans[i])) pts += w;
+  });
+  const time = fmtDur(S.end - S.start), when = fmtWhen(new Date(S.end)), score = `${pts} / ${max}`;
+  const d = { name:S.name, klass:S.klass, test:TEST.title, score, pct: max ? Math.round(pts / max * 100) : 0, time, when,
+    started: fmtWhen(new Date(S.start)), answered: `${Q.filter((_, i) => answered(i)).length} of ${N}`,
+    leaves: S.leaves + (S.leaves === 1 ? " time" : " times"), code: certCode(S.name, score, time, when), written };
+  show("cert"); $("#dlMsg").textContent = "Making your certificate…";
+  S.blob = await drawCertificate(d);
+  const img = $("#certImg"); img.src = URL.createObjectURL(S.blob);
+  img.alt = `Certificate of completion for ${d.name}, ${d.test}. Multiple-choice score ${d.score} (${d.pct}%). Time taken ${d.time}. Submitted ${d.when}. Verification code ${d.code}.`;
+  $("#dlMsg").textContent = "";
+  const day = new Date(S.end), ds = `${day.getFullYear()}-${String(day.getMonth()+1).padStart(2,"0")}-${String(day.getDate()).padStart(2,"0")}`;
+  S.filename = `Certificate - ${S.name.replace(/[^\w .-]/g,"")} - ${TEST.title.replace(/[^\w .-]/g,"").replace(/\s+/g," ").trim()} - ${ds}.png`;
+}
+$("#dlBtn").addEventListener("click", async () => {
+  if (!S.blob) return;
+  const msg = $("#dlMsg");
+  if (dl) {
+    try { await dl.save({ filename: S.filename, data: S.blob }); msg.textContent = "Saved. Look in your Downloads folder."; return; }
+    catch (e) { if (e && e.code === "declined") { msg.textContent = "Download canceled."; return; } }
+  }
+  try {
+    const a = document.createElement("a"); a.href = $("#certImg").src; a.download = S.filename;
+    document.body.append(a); a.click(); a.remove();
+    msg.textContent = "Downloading. Look in your Downloads folder. If nothing appears, use Save image below.";
+  } catch (e) { msg.textContent = "Download isn't allowed here. Right-click or press and hold the certificate and choose Save image."; }
 });
+$("#printBtn").addEventListener("click", () => { try { window.print(); } catch (e) {} });
 
 /* --- teacher verification --- */
 const openVerify = () => { $("#verifyDlg").showModal(); $("#vName").focus(); };
@@ -414,8 +592,8 @@ $("#verifyLink").addEventListener("click", e => { e.preventDefault(); openVerify
 if (location.hash === "#verify") openVerify();
 $("#vClose").addEventListener("click", () => $("#verifyDlg").close());
 $("#vCheck").addEventListener("click", () => {
-  const ok = certCode($("#vName").value, $("#vScore").value.split("/")[0], $("#vTime").value, $("#vDate").value) === $("#vCode").value.trim().toUpperCase();
-  const o = $("#vOut"); o.style.color = ok ? "var(--ok)" : "#c62828";
+  const ok = certCode($("#vName").value, $("#vScore").value, $("#vTime").value, $("#vDate").value) === $("#vCode").value.trim().toUpperCase();
+  const o = $("#vOut"); o.style.color = ok ? "var(--ok)" : "var(--bad)";
   o.textContent = ok ? "Match — these values were produced by this test." : "No match. Check each value is typed exactly as shown, or the certificate was altered.";
 });
 }
