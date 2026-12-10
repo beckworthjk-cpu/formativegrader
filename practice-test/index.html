@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>English II EOC practice test</title>
-<meta name="claude:search" content="An English II end-of-course practice test laid out like the NC Test online delivery window: students sign in, read an informational article and a short story in a left pane, answer multiple-choice questions using a highlighter, answer eliminator, line reader, zoom and flag-for-review, then review and submit. It produces a downloadable completion certificate image with the student's name, time taken, score Nothing is saved or sent.">
+<meta name="claude:search" content="An English II end-of-course practice test laid out like the NC Test online delivery window, built to practice moving around a test: students browse four passages with the question navigator, choose one passage to complete, and answer it with a highlighter, answer eliminator, line reader, zoom and flag-for-review. It then makes a downloadable PDF certificate showing their score on that passage, time spent on it, and how focused they stayed. Nothing is saved or sent.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
 <style>
@@ -29,6 +29,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 .sub{color:var(--mute);margin:0 0 24px}
 .field{display:grid;gap:6px;margin:0 0 18px}.field span{font-weight:600}
 .field input{min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-size:17px}
+.task{border-left:5px solid var(--flag);background:var(--bg);border-radius:0 8px 8px 0;padding:14px 18px;margin:0 0 22px}
+.task p{margin:0 0 8px}.task p:last-child{margin:0}
 .tools-list{display:grid;gap:0;padding:0;list-style:none;margin:0 0 24px}
 .tools-list li{display:grid;grid-template-columns:150px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .small{font-size:14px;color:var(--mute)}
@@ -47,14 +49,11 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 .zoom1{font-size:19px}.zoom2{font-size:22px}
 .note{font-size:.9em;margin:0 0 10px}
 .ptitle{font-size:1.2em;line-height:1.25;margin:0 0 4px;text-align:center;text-wrap:balance}
-.byline{text-align:center;font-weight:600;font-style:italic;margin:0 0 18px}
+.byline{text-align:center;font-weight:600;font-style:italic;margin:0 0 18px;white-space:pre-line}
 .para{display:grid;grid-template-columns:2.1em 1fr;gap:10px;margin:0 0 1em}
 .pn{width:1.9em;height:1.9em;border:1.5px solid currentColor;border-radius:50%;display:grid;place-items:center;font-size:.78em;font-weight:700;margin-top:.1em}
-.sh{font-weight:700;font-style:italic;margin:0 0 .8em}
-.poem{font-size:1em;line-height:1.6;margin:0 0 1em}
-.ln{display:grid;grid-template-columns:2.4em 1fr}
-.ln .no{font-weight:700;font-size:.8em;text-align:right;padding-right:.9em;padding-top:.15em}
-.gap{height:.9em}
+.sh{font-weight:700;margin:0 0 .8em}
+.lead{font-weight:700}
 .fn{font-size:.85em;border-top:1px solid var(--line);padding-top:8px;margin-top:16px}
 .fn p{margin:0 0 4px}
 .qhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
@@ -62,8 +61,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 .flagbtn[aria-pressed=true]{background:var(--flag);border-color:var(--flag);color:#1b1300}
 .stem{margin:0 0 14px;font-size:1.05em}
 .quote{white-space:pre-line;margin:0 0 18px;padding:10px 14px;border-left:4px solid var(--line);background:var(--bg);border-radius:0 6px 6px 0}
-.wdir{font-weight:700;margin:0 0 12px}
-.hint{font-size:.85em;color:var(--mute);margin:-6px 0 14px}
 .choices{display:grid;gap:10px}
 .choice{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;border:2px solid var(--line);border-radius:8px;padding:8px 8px 8px 12px;cursor:pointer;min-height:52px}
 .choice:hover{border-color:var(--selb)}
@@ -73,9 +70,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{
 .choice.out .txt{text-decoration:line-through;opacity:.45}
 .strike{min-height:36px;width:36px;padding:0;font-size:18px;line-height:1;border-color:transparent;background:transparent;color:var(--mute)}
 .strike:hover{border-color:var(--line)}
-.answer-in{min-height:48px;width:min(320px,100%);padding:8px 12px;border:2px solid var(--line);border-radius:6px;background:var(--bg);font-size:18px}
-textarea.wr{width:100%;min-height:260px;padding:12px;border:2px solid var(--line);border-radius:8px;background:var(--bg);font-size:1em;line-height:1.5;resize:vertical}
-.wc{font-size:.85em;color:var(--mute);text-align:right;margin-top:4px}
 mark{background:var(--hl);color:inherit;padding:0 1px}
 .reader{position:fixed;left:0;right:0;height:2.2em;pointer-events:none;border-block:2px solid var(--selb);background:light-dark(rgba(31,95,196,.07),rgba(127,176,255,.1));box-shadow:0 0 0 100vmax light-dark(rgba(0,0,0,.28),rgba(0,0,0,.45));display:none;z-index:5}
 .nav{background:var(--pane);border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:8px max(2vw,12px)}
@@ -85,12 +79,16 @@ mark{background:var(--hl);color:inherit;padding:0 1px}
 .num.cur{outline:3px solid var(--selb);outline-offset:-3px}
 .num.flg::after{content:"";position:absolute;top:3px;right:3px;width:9px;height:9px;border-radius:50%;background:var(--flag)}
 /* review */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:0 0 24px}
-.grid button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left}
+.sec{margin:0 0 20px}
+.sec h2{font-size:18px;margin:0 0 8px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.sec h2 .st{font-size:15px;font-weight:600;color:var(--mute)}
+.sec h2 .done{color:var(--ok)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.grid button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;text-align:left;padding:6px 12px;min-height:58px;line-height:1.25}
 .grid .st{font-size:14px;color:var(--mute)}
 .grid .flg .st{color:#a87800;font-weight:700}
-.grid .un{border-color:var(--bad)}
-dialog{border:1px solid var(--line);border-radius:10px;background:var(--pane);color:var(--ink);max-width:460px;width:calc(100% - 24px);padding:24px}
+.grid .un{border-style:dashed}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--pane);color:var(--ink);max-width:480px;width:calc(100% - 24px);padding:24px}
 dialog::backdrop{background:rgba(0,0,0,.5)}
 /* certificate */
 #cert.on{display:block;padding:clamp(12px,3vw,32px) 12px 40px}
@@ -103,7 +101,6 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 .help p{margin:0 0 6px}.help p:last-child{margin:0}
 @media(max-width:760px){.work.split{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1.2fr)}.tools-list li{grid-template-columns:1fr;gap:2px}}
 @media(max-width:600px){.nav .lbl{display:none}.top button{font-size:14px;padding:0 10px}}
-@media print{@page{margin:0.4in}body{background:#fff}.screen:not(#cert),.certhead,.help,.dlmsg{display:none!important}#cert{padding:0}#certImg{border:0;box-shadow:none}}
 @media(prefers-reduced-motion:no-preference){.choice{transition:background .12s,border-color .12s}}
 </style>
 </head>
@@ -129,17 +126,18 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
   <div class="card">
     <h1 id="t2">Directions</h1>
     <p class="sub" id="introSub"></p>
-    <p id="introText"></p>
+    <div class="task" id="taskBox"></div>
     <ul class="tools-list">
-      <li><b>Back / Next</b><span>Move between questions. You can also jump to any question with the numbered buttons at the bottom.</span></li>
+      <li><b>Question numbers</b><span>The numbered buttons at the bottom take you straight to any question. Use them to find where each passage starts.</span></li>
+      <li><b>Back / Next</b><span>Move one question at a time.</span></li>
       <li><b>Flag for review</b><span>Marks a question you want to come back to. Flagged questions show a yellow dot.</span></li>
       <li><b>Highlight</b><span>Select words in a passage or question, then press Highlight. Clear removes them.</span></li>
       <li><b>Eliminate</b><span>Press the ✕ beside an answer choice to cross it out. Press it again to bring it back.</span></li>
       <li><b>Line reader</b><span>Shades the screen except for a band that follows your pointer.</span></li>
       <li><b>Zoom</b><span>Makes the text larger.</span></li>
-      <li><b>Review</b><span>Shows which questions are answered, unanswered or flagged before you submit.</span></li>
+      <li><b>Review</b><span>Shows every passage and which of its questions you have answered, then lets you submit.</span></li>
     </ul>
-    <p>Your time starts when you press <b>Begin test</b>.</p>
+    <p>Your time starts when you press <b>Begin test</b>. The test notices when you leave this window or stop working for a while, and your certificate will show it.</p>
     <div class="row"><button class="primary" id="beginBtn">Begin test</button></div>
     <p class="small" id="credits" style="margin-top:28px"></p>
   </div>
@@ -167,11 +165,10 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 
 <!-- 4. Review -->
 <section id="review" class="screen" aria-labelledby="t4">
-  <div class="card" style="max-width:860px">
-    <h1 id="t4">Review your answers</h1>
+  <div class="card" style="max-width:900px">
+    <h1 id="t4">Review</h1>
     <p class="sub" id="revSum"></p>
-    <p class="small">Select a question to return to it.</p>
-    <div class="grid" id="revGrid"></div>
+    <div id="revSecs"></div>
     <div class="row"><button id="backToTest">Return to test</button><button class="primary" id="submitBtn">Submit test</button></div>
   </div>
 </section>
@@ -182,33 +179,32 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
     <div class="certhead">
       <h1 id="t5">Your certificate</h1>
       <div class="row">
-        <button class="primary" id="dlBtn">Download certificate</button>
-        <button id="printBtn">Print or save as PDF</button>
+        <button class="primary" id="dlPdf">Download PDF</button>
+        <button id="dlImg">Download image</button>
       </div>
     </div>
     <p class="dlmsg" id="dlMsg" role="status"></p>
     <img id="certImg" alt="">
     <div class="help">
-      <p><b>To turn it in:</b> press <b>Download certificate</b>, then upload the PNG file from your Downloads folder to your class assignment.</p>
-      <p>If nothing downloads, right-click the certificate (on a phone or tablet, press and hold it) and choose <b>Save image</b>. On a Chromebook you can also press <b>Ctrl + Shift + Show windows</b> to take a screenshot.</p>
+      <p><b>To turn it in:</b> press <b>Download PDF</b>, then upload the PDF from your Downloads folder to the Canvas assignment.</p>
+      <p>If nothing downloads, right-click the certificate (on a phone or tablet, press and hold it), choose <b>Save image</b>, and upload the image instead.</p>
       <p>Don't close this page until you have saved your certificate. It cannot be made again.</p>
     </div>
   </div>
 </section>
 
 <dialog id="confirmDlg">
-  <h2 style="margin-top:0">Submit your test?</h2>
+  <h2 style="margin-top:0" id="confirmTitle">Submit your test?</h2>
   <p id="confirmMsg"></p>
-  <p>After you submit, you cannot change your answers.</p>
-  <div class="row"><button id="noBtn">Go back</button><button class="primary" id="yesBtn">Submit</button></div>
+  <div class="row" id="confirmBtns"><button id="noBtn">Go back</button><button class="primary" id="yesBtn">Submit</button></div>
 </dialog>
 
 <dialog id="verifyDlg">
   <h2 style="margin-top:0">Check a certificate code</h2>
   <p class="small">Type the values exactly as they appear on the student's certificate.</p>
   <label class="field"><span>Student name</span><input id="vName"></label>
-  <label class="field"><span>Multiple-choice score (e.g. 11 / 14)</span><input id="vScore"></label>
-  <label class="field"><span>Time taken (e.g. 23m 05s)</span><input id="vTime"></label>
+  <label class="field"><span>Score (e.g. 5 / 6)</span><input id="vScore"></label>
+  <label class="field"><span>Time on passage (e.g. 8m 05s)</span><input id="vTime"></label>
   <label class="field"><span>Submitted (as shown)</span><input id="vDate"></label>
   <label class="field"><span>Verification code</span><input id="vCode"></label>
   <p class="err" id="vOut" role="status"></p>
@@ -219,26 +215,72 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 /* =====================================================================
    EDIT YOUR TEST HERE
    ---------------------------------------------------------------------
-   Passages
-     kind:"poem"     lines: [...]  ("" = stanza break; every 5th line is numbered)
-     kind:"article"  paras: [...]  (each string is a numbered paragraph;
-                                    {h:"..."} is an unnumbered subheading)
-   Questions
-     type:"mc"       answer: "A" | "B" | "C" | "D"
-     type:"multi"    answer: ["A","C"]          (select all; all-or-nothing)
-     type:"entry"    answer: ["40", "40%"]      (typed short answer)
-     type:"written"  not auto-scored; the response prints on the certificate
-     passage: the passage id to show beside the question
-     quote: optional quoted text shown under the question
+   Passages appear in the order their questions are listed below.
+   Passages: kind:"poem" lines:[...] ("" = stanza break; every 5th line numbered)
+             kind:"article" paras:[...] (each string is a numbered paragraph;
+             {h:"..."} is an unnumbered subheading; {lead:"Bold.", text:"..."}
+             is a numbered paragraph that starts with bold words)
+   Questions: type:"mc", passage:"id", stem, optional quote, choices, answer:"A".."D"
    ===================================================================== */
 const TEST = {
   title: "English II — EOC Practice",
   accessCode: "",          // e.g. "LACE" to require a code at sign-in; "" for none
   secret: "change-me",     // any word; makes certificate codes unique to your copy
-  intro: "Read each selection and answer the questions that follow. For multiple-choice questions, choose the best answer.",
-  credits: "Selections and questions are released items from the 2019 English II End-of-Course assessment, North Carolina Department of Public Instruction. “The Art of Brazilian Lace” by Laura Morelli, from National Geographic Traveler, February 2008, copyright © 2008 Laura Morelli/National Geographic Image Collection, reprinted by permission. “The Cloak” by Nikolai Vasilievich Gogol, as adapted in the released test.",
+  requiredPassages: 1,     // how many passages a student must finish before submitting
+  idleMinutes: 2,          // no mouse, keyboard or scrolling for this long counts as inactive
+  rushSeconds: 20,         // flag a passage answered faster than this many seconds per question
+  credits: "Selections and questions are released items from the 2019 English II End-of-Course assessment, North Carolina Department of Public Instruction. “How a Muzhik Fed Two Officials” by Mikhail Saltykov, translated by Thomas Seltzer, and “The Cloak” by Nikolai Vasilievich Gogol, as adapted in the released test. “The Art of Brazilian Lace” by Laura Morelli, from National Geographic Traveler, February 2008, copyright © 2008 Laura Morelli/National Geographic Image Collection, reprinted by permission. Excerpt from “Sprawl Threatens Wildlife and Habitat,” defenders.org, copyright © 2008 Defenders of Wildlife, used with permission.",
   passages: {
-    lace: { kind:"article", title:"The Art of Brazilian Lace", by:"Laura Morelli",
+    officials: { kind:"article", title:"Adapted from “How a Muzhik¹ Fed Two Officials”", by:"Mikhail Saltykov\ntranslated by Thomas Seltzer", name:"“How a Muzhik Fed Two Officials”",
+      paras:[
+        "Once upon a time there were two Officials. They were both empty-headed, and so they found themselves one day suddenly transported to an uninhabited isle.",
+        "They had passed their whole life in a Government Department, where records were kept; had been born there, bred there, grown old there, and consequently hadn’t the least understanding for anything outside of the Department; and the only words they knew were: “With assurances of the highest esteem, I am your humble servant.”",
+        "But the Department was abolished, and as the services of the two Officials were no longer needed, they were given their freedom. So the retired Officials migrated to Podyacheskaya Street in St. Petersburg. Each had his own home, his own cook, and his pension.",
+        "Waking up on the uninhabited isle, they found themselves lying on the beach. At first, of course, they couldn’t understand what had happened to them, and they spoke as if nothing extraordinary had taken place.",
+        "“What a peculiar dream I had last night, your Excellency,” said the one Official. “It seemed to me as if I were on an uninhabited isle.”",
+        "Scarcely had he uttered the words, when he jumped to his feet. The other Official also jumped up.",
+        "“My goodness, what does this mean! Where are we?” they cried out in astonishment.",
+        "They touched each other to make sure that they were no longer dreaming, and finally convinced themselves of the sad reality.",
+        "Before them stretched the ocean, and behind them was a little spot of earth, beyond which the ocean stretched again. They began to cry—the first time since their Department had been shut down.",
+        "They looked at each other, and each noticed that the other was clad in nothing but his night shirt with his badge hanging around his neck.",
+        "“We really should be having our coffee now,” observed the one Official. Then he bethought himself again of the strange situation he was in and a second time fell to weeping.",
+        "“What are we going to do now?” he sobbed. “Even supposing we were to draw up a report, what good would that do?”",
+        "“You know what, your Excellency,” replied the other Official, “you go to the east and I will go to the west. Toward evening we will come back here again and, perhaps, we shall have found something.”",
+        "They started to ascertain which was the east and which was the west. They recalled that the head of their Department had once said to them, “If you want to know where the east is, then turn your face to the north, and the east will be on your right.” But when they tried to find out which was the north, they turned to the right and to the left and looked around on all sides. Having spent their whole life in the Department of Records, their efforts were all in vain.",
+        "“To my mind, your Excellency, the best thing to do would be for you to go to the right and me to go to the left,” said one Official, who had served not only in the Department of Records, but had also been teacher of handwriting in the School for Reserves, and so was a little bit cleverer.",
+        "So said, so done. The one Official went to the right. He came upon trees, bearing all sorts of fruits. Gladly would he have plucked an apple, but they all hung so high that he would have been obliged to climb up. He tried to climb up in vain. All he succeeded in doing was tearing his night shirt. Then he struck upon a brook. It was swarming with fish.",
+        "“Wouldn’t it be wonderful if we had all this fish in Podyacheskaya Street!” he thought, and his mouth watered. Then he entered woods and found partridges,² grouse,³ and hares.⁴",
+        "“My goodness, what an abundance of food!” he cried. His hunger was going up tremendously.",
+        "But he had to return to the appointed spot with empty hands. He found the other Official waiting for him.",
+        "“Well, Your Excellency, how went it? Did you find anything?”",
+        "“Nothing but an old number of the Moscow Gazette, not another thing.”",
+        "The Officials lay down to sleep again, but their empty stomachs gave them no rest. They were partly robbed of their sleep by the thought of who was now enjoying their pension, and partly by the recollection of the fruit, fishes, partridges, grouse, and hares that had been seen during the day while searching the island.",
+        "“The human pabulum in its original form flies, swims, and grows on trees. Who would have thought it your Excellency?” said the one Official.",
+        "“To be sure,” rejoined the other Official. “I, too, must admit that I had imagined that our breakfast rolls came into the world just as they appear on the table.”",
+        "“From which it is to be deduced that if we want to eat a pheasant, we must catch it first, kill it, pull its feathers, and roast it. But how’s that to be done?”",
+        "“Yes, how’s that to be done?” repeated the other Official.",
+        "They turned silent and tried again to fall asleep, but their hunger scared sleep away. Before their eyes swarmed flocks of pheasants and ducks, herds of porklings, and they were all so juicy, done so tenderly, and garnished so deliciously with olives, capers, and pickles.",
+        "“I believe I could devour my own boots now,” said the one Official.",
+        "“Gloves are not bad either, especially if they have been made quite smooth,” said the other Official.",
+        "The two Officials stared at each other fixedly. In their glances gleamed an evil-boding fire, their teeth chattered and a dull groaning issued from their chests. Slowly they crept upon each other and suddenly they burst into a fearful frenzy. There was yelling and arguing. . . . However, the fight brought them both back to their senses.",
+        "“Oh help us!” they cried at the same time. “We certainly don’t mean to beat each other up. How could we have come to such a pass as this? What evil genius is making sport of us?”",
+        "“We must, by all means, entertain each other to pass the time away,” said the one Official.",
+        "“You begin,” said the other.",
+        "“Can you explain why it is that the sun first rises and then sets? Why isn’t it the reverse?”",
+        "“Aren’t you a funny, man, your Excellency? You get up first, then you go to your office and work there, and at night you lie down to sleep.”",
+        "“But why can’t one assume the opposite, that is, that one goes to bed, sees all sorts of dream figures, and then gets up?”",
+        "“Well, yes, certainly. But when I was still an Official, I always thought this way: Now it is dawn, then it will be day, then will come supper, and finally will come the time to go to bed.”",
+        "The word “supper” recalled that incident in the day’s doings, and the thought of it made both Officials melancholy, so that the conversation came to a halt.",
+        "“A doctor once told me that human beings can sustain themselves for a long time on their own juices,” the one Official began again.",
+        "“What does that mean?”",
+        "“It is quite simple. You see, one’s own juices generate other juices, and these in their turn still other juices, and so it goes on until finally all the juices are consumed.”",
+        "“And then what happens?”",
+        "“Then food has to be taken into the system again.”",
+        "“Darn it!”",
+        "No matter what topic the Officials chose, the conversation invariably reverted to the subject of eating; which only increased their appetite more and more. So they decided to give up talking altogether, and, recollecting the Moscow Gazette that the one of them had found, they picked it up and began to read eagerly."
+      ],
+      notes:["¹Muzhik: a Russian peasant, a country person","²partridges: short-tailed birds with mainly brown plumage, native to Eurasia","³grouse: medium to large birds with a plump body and feathered legs","⁴hares: fast-running, long-eared mammals that resemble large rabbits with long hind legs"] },
+    lace: { kind:"article", title:"The Art of Brazilian Lace", by:"Laura Morelli", name:"“The Art of Brazilian Lace”",
       paras:[
         "The lacemaker’s wrinkled hands are surprisingly agile. This seventy-something lady in Prainha, on the northeastern coast of Brazil, rapidly maneuvers two dozen wooden bobbins, which make a pleasant clicking sound as she works. Seeming to read my mind, she smiles and says that her fingers have worked these bobbins since she was old enough to follow her mother’s directions. Incongruously, her frenetic movements produce a minuscule lace fragment. In fact, a full day’s work yields just a few inches of delicate finery.",
         "The extraordinarily laborious craft of bobbin lace (renda di bilros in Portuguese) came to Brazil along with Portuguese colonists who claimed its beautiful northeastern coastline as their own in the seventeenth century. Portugal already counted a rich tradition of lacemaking, and colonists continued the practice in the New World. Mostly the province of women, lacemaking was passed down from mothers to daughters, who learned by watching and repeating their motions. While their European ancestors considered lace a luxurious fashion accessory, in the New World, the craft seemed a natural extension of more mundane trades that were already vital to the seaside culture: the making of baskets, hats, hammocks, and fishing nets. Early colonists made lace to pass the time and supplement their families’ income, making doilies, collars, and tablecloths out of white and colored linen threads.",
@@ -248,7 +290,7 @@ const TEST = {
         "Several factors can influence the price of a lace piece, including the type of thread used (cotton, silk, or other materials), the intricacy of the design, and the size, which is a measure of the time it takes to complete it. As a general rule, you will pay less if you buy directly from the lacemaker or one of the village markets rather than in a Fortaleza lace shop, or if you buy a piece with lace accents, like a tablecloth with a lace border. Any way you slice it, though, prices are downright cheap, considering the laboriousness of this craft. You can pick up small items like napkins for around seven to 15 Brazilian reals (just a few dollars). A full-size lace tablecloth or bedspread that requires months of full-time labor will rarely run more than 800 Brazilian reals (around $500). In Europe or the United States, you would pay many times the price for a handmade item of equal quality.",
         "In addition to getting a good deal on a fine piece of handmade lace, the main reward of trekking to this remote part of Brazil is the chance to see this traditional trade in action. Whether watching lacemakers at work in the market, at a lace center, or in the shade of their own doorways, it’s a pleasure to witness the production of such delicate finery, inch by inch."
       ] },
-    cloak: { kind:"article", title:"Adapted from “The Cloak”", by:"Nikolai Vasilievich Gogol",
+    cloak: { kind:"article", title:"Adapted from “The Cloak”", by:"Nikolai Vasilievich Gogol", name:"“The Cloak”",
       paras:[
         "It would be difficult to find another man who lived so entirely for his duties. It is not enough to say that Alex labored with zeal: no, he labored with love. In his copying, he found a varied and agreeable employment. Enjoyment was written on his face: some letters were even favorites with him; and when he encountered these, he smiled, winked, and worked with his lips, till it seemed as though each letter might be read in his face, as his pen traced it. If his pay had been in proportion to his zeal, he would, perhaps, to his great surprise, have been made even a councilor of state.¹ But he worked, as his companions, the wits, put it, like a horse in a mill.",
         "Moreover, it is impossible to say that no attention was paid to him. One director being a kindly man, and desirous of rewarding him for his long service, ordered him to be given something more important than mere copying. So he was ordered to make a report of an already concluded affair to another department: the duty consisting simply in changing the heading and altering a few words from the first to the third person. This caused him so much toil that he broke into a perspiration, rubbed his forehead, and finally said, “No, give me rather something to copy.” After that they let him copy on forever.",
@@ -256,41 +298,87 @@ const TEST = {
         "On reaching home, he sat down at once at the table, supped his cabbage soup up quickly, and swallowed a bit of beef with onions, never noticing their taste, and gulping down everything and anything else which appeared before him at the moment. His stomach filled, he rose from the table, and copied papers which he had brought home. If there happened to be none, he took copies for himself, for his own gratification, especially if the document was noteworthy, not on account of its style, but of its being addressed to some distinguished person.",
         "Thus flowed on the peaceful life of the man, who, with a salary of four hundred rubles,² understood how to be content with his lot; and thus it would have continued to flow on, perhaps, to extreme old age, were it not that there are various ills strewn along the path of life for title councilors as well as for private, actual, court, and every other species of councilor, even for those who never give any advice or take any themselves."
       ],
-      notes:["¹councilor of state: a government official","²rubles: monetary coins of Russia and the Soviet Union"] }
+      notes:["¹councilor of state: a government official","²rubles: monetary coins of Russia and the Soviet Union"] },
+    sprawl: { kind:"article", note:"This excerpt was posted on the Defenders of Wildlife website in 2011.", title:"Excerpt from “Sprawl Threatens Wildlife and Habitat”", name:"“Sprawl Threatens Wildlife and Habitat”",
+      paras:[
+        "More than one-third of the known species in the United States are considered in danger of extinction (Stein et al. 2000). The main threat to these species, and biodiversity in general, is habitat loss and fragmentation. While habitat can be consumed and altered in numerous ways, poorly planned development and unmanaged growth, or sprawl, is one of the major contributors. In a recent California study, sprawl was found to be the leading cause of species imperilment (National Wildlife Federation 2001).",
+        "Sprawl, especially through the building of impervious* surfaces and roads, destroys and fragments habitat and disrupts ecological processes. Invasive species thrive and pollution increases in these disturbed environments, causing numerous additional problems for species and their habitat.",
+        "Sprawl has been devouring land and habitat at an alarming pace. The rate of sprawl in the United States almost quadrupled between 1954 and 1997 and doubled between 1992 and 1997. About 3 million acres (roughly the size of Connecticut) of mainly forestland, pastureland, rangeland, and cropland are converted to urbanized landscapes annually (U.S. Department of Agriculture 1997).",
+        "The rate of development in the United States doubled in the last decade with some 3 million acres of farmland, forestland, and wildlife habitat now converted annually—an area the size of Connecticut (Environmental Protection Agency 2001). Currently, the rate of land consumption outpaces population growth. For example, Chicago suburbs experienced a 46% increase in land consumption during the last decade while only increasing population by 4 percent (Benfield et al. 1999). And once converted, these urbanized landscapes no longer provide the same options for wildlife, thus displacing or eliminating many species, especially those that depend upon large blocks of forest, shrubland, or grassland.",
+        {h:"Habitat Loss"},
+        "Studies show that habitat loss is the leading threat to endangered and extremely rare species. In a study of 1,207 rare U.S. species that suffer from habitat loss, 35 percent are threatened by commercial development and 38% by agricultural development (Wilcove et al. 2000). Since most agricultural development occurred years ago, commercial development is now the most immediate threat.",
+        {h:"Habitat loss concerns:"},
+        {lead:"Lowland habitat.", text:"In the United States, the most biologically diverse areas occur in low-elevation bottomlands, the same places where most major cities are located. Unfortunately, biodiversity has been much better protected at the high elevations than the lower elevations (Scott et al. 2001). Habitat loss in the lowlands has severed connections between populations, creating isolated habitat islands for species that would otherwise move through valleys (Shafer 1990, Saunders et al. 1991). In addition, road mortality and human-species conflicts occur when developed areas block the paths of animals looking to disperse, migrate, and locate suitable habitat."},
+        {lead:"Wetlands.", text:"Many species depend upon wetland habitat to support some stage in their life cycle. At the same time, human demand to develop these areas is high. More than 50 percent of the wetlands in the U.S. have been drained and filled (Environmental Protection Agency 2001)."},
+        {lead:"Agricultural lands.", text:"Farms, if managed properly, can provide wildlife habitat for some species, but many populations of species historically associated with native prairie or forests that are now converted to agriculture have declined dramatically. In fact, grassland birds are considered the most threatened group of birds in the United States because of habitat loss (U.S. Geological Survey 1998)."},
+        "At the beginning of the twentieth century the most significant form of habitat loss was logging and farmland conversion. Although more of the U.S. landscape has been converted to agriculture than to development, today habitat lost to development is the more pressing problem. Currently, not much new farmland is being created."
+      ],
+      notes:["*impervious: not permitting penetration or passage; impenetrable"] }
   },
   questions: [
-    { type:"mc", passage:"lace", stem:"Which central idea develops over the course of the text?",
+    /* ---- Passage 1: How a Muzhik Fed Two Officials (9 questions) ---- */
+    { passage:"officials", stem:"Which quote from the text supports the development of the theme?",
+      choices:["“But the Department was abolished, and as the services of the two Officials were no longer needed, they were given their freedom.”","“They looked at each other, and each noticed that the other was clad in nothing but his night shirt with his badge hanging around his neck.”","“ ‘To be sure,’ rejoined the other Official. ‘I, too, must admit that I had imagined that our breakfast rolls came into the world just as they appear on the table.’ ”","“In their glances gleamed an evil-boding fire, their teeth chattered and a dull groaning issued from their chests.”"], answer:"C" },
+    { passage:"officials", stem:"Why does the author include the quote “With assurances of the highest esteem, I am your humble servant” in paragraph 2?",
+      choices:["to emphasize the theme, because the men serve one another food while on the island","to establish the setting, because the men have to work as servants for a certain amount of time","to highlight the characters, because each man desires to help the other get back home","to create irony, because the men are unable to do any physical labor to survive"], answer:"D" },
+    { passage:"officials", stem:"Based on paragraphs 4–9, what causes the Officials to realize the events are not a dream?",
+      choices:["They do not wake up early.","Their department is no longer open.","Their hunger is very extreme and painful.","They are experiencing the same things together."], answer:"D" },
+    { passage:"officials", stem:"What can be inferred from the fact that both Officials returned “with empty hands” in paragraphs 16–21?",
+      choices:["They did not have the necessary skills to obtain anything to eat.","The wild animals and fruit they saw were imaginary.","They did not want to share a meal with each other.","They were unable to locate any food."], answer:"A" },
+    { passage:"officials", stem:"What does pabulum mean in the sentences below from paragraphs 23 and 24?",
+      quote:"“The human pabulum in its original form flies, swims, and grows on trees. Who would have thought it your Excellency?” said the one Official.\n\n“To be sure,” rejoined the other Official. “I, too, must admit that I had imagined that our breakfast rolls came into the world just as they appear on the table.”",
+      choices:["body","food","enemy","medicine"], answer:"B" },
+    { passage:"officials", stem:"What can be inferred from the last sentence of paragraph 45 in the text?",
+      choices:["The Officials are bewildered and in a dream-like state.","The island where the Officials are located is close to Moscow.","The island had previously been inhabited by another group of Officials.","The Officials are still preoccupied with activities happening in the government."], answer:"D" },
+    { passage:"officials", stem:"How does referring to the men as “Officials” and “Your Excellency” develop the theme of the text?",
+      choices:["It provides a description of the two men that is comical since neither still works in the Government Department.","It reveals that the two men are greatly respected by their former coworkers at the Government Department.","It shows how the two men are wealthy even though they have retired from their jobs at the Government Department.","It gives an explanation for why the two men left their jobs at the Government Department because both are secretly royalty."], answer:"A" },
+    { passage:"officials", stem:"How does the text reflect the author’s cultural experience?",
+      choices:["It draws attention to the problem of world hunger.","It encourages people to retire from service as soon as possible.","It mocks people who are too attached to their government jobs.","It gives the impression that the government will take care of everything."], answer:"C" },
+    { passage:"officials", stem:"In what way does the interaction between the two Officials develop the theme of the text?",
+      choices:["It illustrates the ways in which bureaucracy fails the people of a country.","It offers a commentary on the nature of people in society who fail to advance through education and training.","It shows the ways in which accomplished men can lack basic knowledge about how the world around them functions.","It highlights the differences in the approach to government in the modern world versus more traditional governments."], answer:"C" },
+    /* ---- Passage 2: The Art of Brazilian Lace (6 questions) ---- */
+    { passage:"lace", stem:"Which central idea develops over the course of the text?",
       choices:["“The lacemaker’s wrinkled hands are surprisingly agile. This seventy-something lady in Prainha, on the northeastern coast of Brazil, rapidly maneuvers two dozen wooden bobbins, which make a pleasant clicking sound as she works.”","“Early colonists made lace to pass the time and supplement their families’ income, making doilies, collars, and tablecloths out of white and colored linen threads.”","“Several factors can influence the price of a lace piece, including the type of thread used (cotton, silk, or other materials), the intricacy of the design, and the size, which is a measure of the time it takes to complete it.”","“Whether watching lacemakers at work in the market, at a lace center, or in the shade of their own doorways, it’s a pleasure to witness the production of such delicate finery, inch by inch.”"], answer:"D" },
-    { type:"mc", passage:"lace", stem:"What is the meaning of the word frenetic in paragraph 1?",
+    { passage:"lace", stem:"What is the meaning of the word frenetic in paragraph 1?",
       choices:["relaxed","active","fragile","clumsy"], answer:"B" },
-    { type:"mc", passage:"lace", stem:"What is the meaning of laborious based on the sentences below from paragraphs 1 and 2?",
+    { passage:"lace", stem:"What is the meaning of laborious based on the sentences below from paragraphs 1 and 2?",
       quote:"“Incongruously, her frenetic movements produce a minuscule lace fragment. In fact, a full day’s work yields just a few inches of delicate finery.”\n\n“The extraordinarily laborious craft of bobbin lace (renda di bilros in Portuguese) came to Brazil along with Portuguese colonists who claimed its beautiful northeastern coastline as their own in the seventeenth century.”",
       choices:["easily performed","extremely dull","excessively difficult","quickly finished"], answer:"C" },
-    { type:"mc", passage:"lace", stem:"How was the art of lacemaking in the New World viewed differently than it was viewed in Europe in the seventeenth century?",
+    { passage:"lace", stem:"How was the art of lacemaking in the New World viewed differently than it was viewed in Europe in the seventeenth century?",
       choices:["Lacemaking was viewed as an everyday task in the New World; in Europe, lace was seen as a luxurious fashion accessory.","Lacemaking was seen as a luxury that pioneers could not afford in the New World; in Europe, lace was found on common accessories.","Lacemaking was seen as strictly women’s work in the New World; in Europe, it was seen as a proper way to make a living for both men and women.","Lacemaking was seen as an art form for only the upper class in the New World; in Europe, all classes of people wore and produced lace."], answer:"A" },
-    { type:"mc", passage:"lace", stem:"How does the author advance her purpose in the sentences below from paragraph 5?",
+    { passage:"lace", stem:"How does the author advance her purpose in the sentences below from paragraph 5?",
       quote:"“If you want to see lacemakers in action, take a day trip to the seaside towns of Iguape or Prainha, both of which boast lacemaking centers where you can watch women and girls making lace. Ask the lacemakers to indicate which patterns are most traditional, as each town is known for its own patterns.”",
       choices:["She encourages everyone to visit Iguape and Prainha to see the authentic lacemakers.","She makes convincing statements about the higher cost of lacemaking in Iguape and Prainha.","She provides information about the historical role Iguape and Prainha played in creating the art of lacemaking.","She shares her feelings about the lacemaking practices in Iguape and Prainha that take advantage of women and girls."], answer:"A" },
-    { type:"mc", passage:"lace", stem:"Which statement from the text supports the author’s claim that making lace is laborious?",
+    { passage:"lace", stem:"Which statement from the text supports the author’s claim that making lace is laborious?",
       choices:["“Lace can be produced either with a needle and thread (needle lace) or by interweaving threads wound on bobbins.”","“As many as 50 bobbins, each holding an individual thread, might be used to work a single pattern.”","“Ask the lacemakers to indicate which patterns are most traditional, as each town is known for its own patterns.”","“You can pick up small items like napkins for around seven to 15 Brazilian reals (just a few dollars).”"], answer:"B" },
-    { type:"mc", passage:"cloak", stem:"How does the sentence below from paragraph 1 shape the theme of the text?",
+    /* ---- Passage 3: The Cloak (6 questions) ---- */
+    { passage:"cloak", stem:"How does the sentence below from paragraph 1 shape the theme of the text?",
       quote:"“Enjoyment was written on his face: some letters were even favorites with him; and when he encountered these, he smiled, winked, and worked with his lips, till it seemed as though each letter might be read in his face, as his pen traced it.”",
       choices:["It supports the idea that Alex has an unhealthy obsession with his work.","It supports the idea that Alex’s work is worthwhile to the community.","It conveys the idea that Alex’s work brings him genuine pleasure.","It conveys the idea that Alex does his work in a primitive way."], answer:"C" },
-    { type:"mc", passage:"cloak", stem:"What is the effect of the simile “like a horse in a mill” in paragraph 1?",
+    { passage:"cloak", stem:"What is the effect of the simile “like a horse in a mill” in paragraph 1?",
       choices:["It emphasizes how Alex toiled ceaselessly.","It emphasizes how strong Alex was.","It emphasizes the perfection in Alex’s duties.","It emphasizes the importance of Alex’s job."], answer:"A" },
-    { type:"mc", passage:"cloak", stem:"How does Alex’s interaction with the director in paragraph 2 advance the plot?",
+    { passage:"cloak", stem:"How does Alex’s interaction with the director in paragraph 2 advance the plot?",
       choices:["It exposes how Alex’s department is eager to promote him.","It exposes the fact that Alex does not get along well with his coworkers.","It emphasizes Alex’s contentment with his position and his fear of change.","It emphasizes the fact that Alex’s supervisors disagree on what he should do."], answer:"C" },
-    { type:"mc", passage:"cloak", stem:"What can be inferred from the sentence below in paragraph 3?",
+    { passage:"cloak", stem:"What can be inferred from the sentence below in paragraph 3?",
       quote:"“But Alex saw in all things the clean, even strokes of his written lines; and only when a horse thrust his nose, from some unknown quarter, over his shoulder, and sent a whole gust of wind down his neck from his nostrils, did he observe that he was not in the middle of a page, but in the middle of the street.”",
       choices:["Alex had a strong awareness of all written words.","Alex was oblivious to his surroundings.","Alex was a dispirited and lonely individual.","Alex led a dismal life compared to others."], answer:"B" },
-    { type:"mc", passage:"cloak", stem:"What impact does the author’s use of the word lot have in paragraph 5?",
+    { passage:"cloak", stem:"What impact does the author’s use of the word lot have in paragraph 5?",
       choices:["It shows that Alex’s life and work are valuable and honored highly by society.","It reveals that Alex’s work pays well, and he is respected by other professionals.","It proves that Alex’s life is excessive, and his work becomes overbearing for him at times.","It indicates that Alex’s life and work are neither rewarding nor revered by other people."], answer:"D" },
-    { type:"mc", passage:"cloak", stem:"What is being implied in paragraph 5?",
-      choices:["Alex seems content with his work and his life despite the future challenges he has ahead of him.","Alex is not happy about the changes occurring in his job and his future.","Alex looks forward to changing his job and his life in the future.","Alex’s work and life will become more interesting in the future."], answer:"A" },
-    { type:"mc", passage:"cloak", stem:"How does the author create suspense in paragraph 5?",
-      choices:["by saying Alex never gave any advice to anyone or took any advice himself","by saying Alex had a salary of only 400 rubles a year","by saying Alex’s life would have flowed on, perhaps to extreme old age","by saying Alex’s career continued peacefully"], answer:"C" },
-    { type:"mc", passage:"cloak", stem:"Which detail from the text emphasizes the idea that Alex’s occupation is his favorite activity?",
-      choices:["“If his pay had been in proportion to his zeal, he would, perhaps, . . . have been made even a councilor of state.”","“Moreover, it is impossible to say that no attention was paid to him.”","“He gave no thought to his clothes: his uniform was not green, but a sort of rusty-meal color.”","“If there happened to be none, he took copies for himself, for his own gratification . . .”"], answer:"D" }
+    { passage:"cloak", stem:"Which detail from the text emphasizes the idea that Alex’s occupation is his favorite activity?",
+      choices:["“If his pay had been in proportion to his zeal, he would, perhaps, . . . have been made even a councilor of state.”","“Moreover, it is impossible to say that no attention was paid to him.”","“He gave no thought to his clothes: his uniform was not green, but a sort of rusty-meal color.”","“If there happened to be none, he took copies for himself, for his own gratification . . .”"], answer:"D" },
+    /* ---- Passage 4: Sprawl Threatens Wildlife and Habitat (6 questions) ---- */
+    { passage:"sprawl", stem:"Where does the central idea first emerge in the text?",
+      choices:["“Sprawl was found to be the leading cause of species imperilment.”","“The rate of sprawl in the United States almost quadrupled between 1954 and 1997.”","“Currently, the rate of land consumption outpaces population growth.”","“Habitat loss in the lowlands has severed connections between populations.”"], answer:"A" },
+    { passage:"sprawl", stem:"How does the use of words like danger, threat, and imperilment in paragraph 1 affect the meaning of the text?",
+      choices:["by illustrating the rate of road mortality in the United States","by conveying the negative effects of ecological biodiversity","by stating a warning about the consequences of urbanization on wildlife","by implying the possibility that a loss of animal species is impossible to control"], answer:"C" },
+    { passage:"sprawl", stem:"How does the description of sprawl as “devouring land and habitat at an alarming pace” in paragraph 3 affect the meaning of the text?",
+      choices:["It detracts from the author’s concerns about urbanization.","It highlights the means by which urbanization occurs and grows.","It personifies the process of urbanization and emphasizes its negative aspects.","It discredits the threat of urbanization and dispels the myths associated with it."], answer:"C" },
+    { passage:"sprawl", stem:"How do the details in paragraph 4 develop the author’s claims about sprawl?",
+      choices:["by emphasizing the extent of animal habitat that is jeopardized yearly","by indicating how much land can safely be lost to development each year","by suggesting forests and pastures are the primary habitats of endangered species","by asserting that the effects of development are less serious than experts suggest"], answer:"A" },
+    { passage:"sprawl", stem:"Based on paragraph 5, what can be inferred about the connection between clearing land and wildlife habitat?",
+      choices:["Clearing land for agriculture has been less of a threat in the past.","Clearing land for agriculture is the greatest threat to wildlife at this time.","Clearing land for urbanization has been the main threat to wildlife in the past.","Clearing land for urbanization has surpassed the threat of clearing land for agriculture."], answer:"D" },
+    { passage:"sprawl", stem:"How do the paragraphs in the section “Habitat loss concerns” refine the author’s claim about habitat loss?",
+      choices:["by describing the particular species most affected by urban sprawl","by emphasizing the areas where species are the most vulnerable to extinction","by demonstrating the need for policies that limit development in certain areas","by focusing on the history of urban development in certain parts of the United States"], answer:"B" }
   ]
 };
 /* ===================================================================== */
@@ -298,8 +386,12 @@ const TEST = {
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const Q = TEST.questions, N = Q.length, LET = "ABCDEFGHIJ";
-const idx = a => typeof a === "string" ? LET.indexOf(a.toUpperCase()) : a;
-const S = { name:"", klass:"", start:0, end:0, cur:0, ans:Array(N).fill(null), flag:new Set(), out:Q.map(()=>new Set()), hl:{}, leaves:0, showClock:false, reader:false, zoom:0, done:false, blob:null };
+const SECS = []; // passages in question order: {id, name, qs:[indexes]}
+Q.forEach((q, i) => { let s = SECS.find(x => x.id === q.passage); if (!s) SECS.push(s = { id:q.passage, name:TEST.passages[q.passage].name, qs:[] }); s.qs.push(i); });
+const secOf = i => SECS.find(s => s.qs.includes(i));
+const IDLE = (TEST.idleMinutes || 2) * 60000, NEED = TEST.requiredPassages || 1;
+const S = { name:"", klass:"", start:0, end:0, cur:0, ans:Array(N).fill(null), flag:new Set(), out:Q.map(()=>new Set()), hl:{}, showClock:false, reader:false, zoom:0, done:false,
+  onMs:{}, firstAns:{}, doneAt:{}, awayNow:false, awayCount:0, awayMs:0, idleNow:false, idleCount:0, idleMs:0, lastAct:0, lastTick:0, jpg:null, png:null };
 
 let dl = null;  // Claude artifact download capability, when the page runs there
 try { if (window.claude && typeof claude.use === "function") claude.use("downloads").then(d => { dl = d; }).catch(() => {}); } catch (e) {}
@@ -310,45 +402,63 @@ const fmtDur = ms => { const t = Math.round(ms/1000), h = Math.floor(t/3600), m 
 const fmtWhen = d => d.toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"}) + ", " + d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});
 const hash = str => { let h = 0x811c9dc5; for (const ch of str) { h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; }
   return h.toString(36).toUpperCase().padStart(7,"0").slice(-7); };
-const normScore = s => String(s).replace(/\s+/g,"");
-const certCode = (name, score, time, when) => hash([TEST.secret, name.trim().toLowerCase().replace(/\s+/g," "), normScore(score), time.trim(), when.trim()].join("|"));
-const words = t => (String(t || "").trim().match(/\S+/g) || []).length;
-const answered = i => { const a = S.ans[i]; return Array.isArray(a) ? a.length > 0 : a !== null && String(a).trim() !== ""; };
+const certCode = (name, score, time, when) => hash([TEST.secret, name.trim().toLowerCase().replace(/\s+/g," "), String(score).replace(/\s+/g,""), time.trim(), when.trim()].join("|"));
+const answered = i => S.ans[i] !== null;
+const secDone = s => s.qs.every(answered);
+const secCount = s => s.qs.filter(answered).length;
+const times = n => n + (n === 1 ? " time" : " times");
 
 /* --- sign in & directions --- */
-const autoN = Q.filter(q => q.type !== "written").length;
-$("#testSub").textContent = TEST.title + " · " + N + " questions";
+$("#testSub").textContent = `${TEST.title} · ${SECS.length} passages · ${N} questions`;
 $("#codeField").hidden = !TEST.accessCode;
 $("#credits").textContent = TEST.credits || "";
-$("#introText").textContent = TEST.intro || "";
+$("#taskBox").innerHTML = `<p><b>This test has ${SECS.length} passages, but you only need to finish ${NEED === 1 ? "one" : NEED} of them.</b></p>
+  <p>Use the question numbers at the bottom of the screen to look through the passages. Choose the passage you want to work on, then answer <b>every</b> question for that passage. The passages do not all have the same number of questions.</p>
+  <p>When you are done, press <b>Review</b>, then <b>Submit test</b>. Your certificate will show your score on that passage, how long you worked on it, and how focused you stayed.</p>`;
 $("#signinForm").addEventListener("submit", e => {
   e.preventDefault();
   const n = $("#fName").value.trim();
   if (n.split(/\s+/).length < 2) { $("#signErr").textContent = "Enter your first and last name."; return; }
   if (TEST.accessCode && $("#fCode").value.trim().toUpperCase() !== TEST.accessCode.toUpperCase()) { $("#signErr").textContent = "That access code is not correct."; return; }
   S.name = n.replace(/\s+/g," "); S.klass = $("#fClass").value.trim();
-  $("#introSub").textContent = TEST.title + " · " + N + " questions";
+  $("#introSub").textContent = `${TEST.title} · ${SECS.length} passages · ${N} questions`;
   show("intro"); $("#beginBtn").focus();
 });
 $("#beginBtn").addEventListener("click", () => {
-  S.start = Date.now();
+  S.start = S.lastAct = S.lastTick = Date.now();
   $("#hdrName").textContent = S.name; $("#hdrTest").textContent = TEST.title + (S.klass ? " · " + S.klass : "");
-  show("test"); render(); tick(); setInterval(tick, 1000);
+  show("test"); render(); setInterval(tick, 500);
 });
+
+/* --- focus tracking: time on each passage, time away from the window, idle time --- */
+function setAway(v) { if (!S.start || S.done) return; if (v && !S.awayNow) S.awayCount++; S.awayNow = v; if (!v) S.lastAct = Date.now(); }
+window.addEventListener("blur", () => setAway(true));
+window.addEventListener("focus", () => setAway(false));
+document.addEventListener("visibilitychange", () => setAway(document.hidden || !document.hasFocus()));
+for (const ev of ["pointermove","pointerdown","keydown","wheel","touchstart"]) document.addEventListener(ev, () => { S.lastAct = Date.now(); S.idleNow = false; }, { passive:true, capture:true });
+document.addEventListener("scroll", () => { S.lastAct = Date.now(); S.idleNow = false; }, { passive:true, capture:true });
+function tick() {
+  if (!S.start || S.done) return;
+  const now = Date.now(), dt = Math.min(now - S.lastTick, 5000); S.lastTick = now;
+  if (S.awayNow || document.hidden) S.awayMs += dt;
+  else if (now - S.lastAct > IDLE) { if (!S.idleNow) { S.idleNow = true; S.idleCount++; } S.idleMs += dt; }
+  else { const id = Q[S.cur].passage; S.onMs[id] = (S.onMs[id] || 0) + dt; }
+  $("#clock").textContent = S.showClock ? fmtDur(now - S.start) : "Show time";
+}
 
 /* --- passages --- */
 function passageHTML(id) {
   const p = TEST.passages[id]; let h = "";
   if (p.note) h += `<p class="note">${esc(p.note)}</p>`;
-  h += `<h2 class="ptitle">${esc(p.title)}</h2>${p.by ? `<p class="byline">by ${esc(p.by)}</p>` : ""}`;
+  h += `<h2 class="ptitle">${esc(p.title)}</h2>${p.by ? `<p class="byline">by ${esc(p.by)}</p>` : `<div style="height:14px"></div>`}`;
   if (p.kind === "poem") {
     let n = 0;
     h += `<div class="poem">` + p.lines.map(l => l === "" ? `<div class="gap"></div>` :
       `<div class="ln"><span class="no">${++n % 5 === 0 ? n : ""}</span><span>${esc(l)}</span></div>`).join("") + `</div>`;
   } else {
     let n = 0;
-    h += p.paras.map(x => typeof x === "object" ? `<p class="sh">${esc(x.h)}</p>` :
-      `<div class="para"><span class="pn" aria-label="Paragraph ${++n}">${n}</span><p style="margin:0">${esc(x)}</p></div>`).join("");
+    h += p.paras.map(x => x.h ? `<p class="sh">${esc(x.h)}</p>` :
+      `<div class="para"><span class="pn" aria-label="Paragraph ${++n}">${n}</span><p style="margin:0">${x.lead ? `<span class="lead">${esc(x.lead)}</span> ${esc(x.text)}` : esc(x)}</p></div>`).join("");
   }
   if (p.notes) h += `<div class="fn">${p.notes.map(f => `<p>${esc(f)}</p>`).join("")}</div>`;
   return h;
@@ -356,33 +466,23 @@ function passageHTML(id) {
 
 /* --- test rendering --- */
 function render() {
-  const q = Q[S.cur], i = S.cur, work = $("#work"), samePassage = work.dataset.p === (q.passage || "");
+  const q = Q[S.cur], i = S.cur, work = $("#work"), samePassage = work.dataset.p === q.passage;
   const keepScroll = samePassage ? work.querySelector(".passage")?.scrollTop : 0;
-  work.className = "work" + (q.passage ? " split" : "") + (S.zoom ? " zoom" + S.zoom : "");
-  work.dataset.p = q.passage || "";
-  let h = "";
-  if (q.passage) h += `<article class="pane passage" data-k="p:${esc(q.passage)}" aria-label="Passage">${passageHTML(q.passage)}</article>`;
+  work.className = "work split" + (S.zoom ? " zoom" + S.zoom : "");
+  work.dataset.p = q.passage;
+  let h = `<article class="pane passage" data-k="p:${esc(q.passage)}" aria-label="Passage">${passageHTML(q.passage)}</article>`;
   h += `<section class="pane qpane"><div class="qhead"><span class="qnum">Question ${i+1} of ${N}</span>
     <button class="flagbtn" id="flagBtn" aria-pressed="${S.flag.has(i)}">${S.flag.has(i) ? "Flagged" : "Flag for review"}</button></div>`;
-  if (q.type === "written") h += `<p class="wdir">This question requires you to answer in writing. Type your answer in the box below.</p>`;
   h += `<div class="stem" data-k="q:${i}">${esc(q.stem)}</div>`;
   if (q.quote) h += `<div class="quote" data-k="qq:${i}">${esc(q.quote)}</div>`;
-  if (q.type === "written") {
-    h += `<label class="small" for="wr">Your answer</label><textarea class="wr" id="wr" spellcheck="false">${esc(S.ans[i] ?? "")}</textarea><div class="wc" id="wc">${words(S.ans[i])} words</div>`;
-  } else if (q.type === "entry") {
-    h += `<label class="small" for="entry">Your answer</label><br><input class="answer-in" id="entry" autocomplete="off" value="${esc(S.ans[i] ?? "")}">`;
-  } else {
-    const multi = q.type === "multi";
-    if (multi) h += `<p class="hint">Select all correct answers.</p>`;
-    h += `<div class="choices" role="${multi ? "group" : "radiogroup"}" aria-label="Answer choices">` + q.choices.map((c, j) => {
-      const sel = multi ? (S.ans[i] || []).includes(j) : S.ans[i] === j, out = S.out[i].has(j);
-      return `<label class="choice${sel ? " sel" : ""}${out ? " out" : ""}">
-        <input type="${multi ? "checkbox" : "radio"}" name="c${i}" value="${j}"${sel ? " checked" : ""}>
-        <span class="txt"><span class="let">${LET[j]}</span>${esc(c)}</span>
-        <button type="button" class="strike" data-j="${j}" aria-label="${out ? "Restore" : "Eliminate"} choice ${LET[j]}" title="${out ? "Restore" : "Eliminate"}">✕</button></label>`;
-    }).join("") + `</div>`;
-  }
-  work.innerHTML = h + `</section>`;
+  h += `<div class="choices" role="radiogroup" aria-label="Answer choices">` + q.choices.map((c, j) => {
+    const sel = S.ans[i] === j, out = S.out[i].has(j);
+    return `<label class="choice${sel ? " sel" : ""}${out ? " out" : ""}">
+      <input type="radio" name="c${i}" value="${j}"${sel ? " checked" : ""}>
+      <span class="txt"><span class="let">${LET[j]}</span>${esc(c)}</span>
+      <button type="button" class="strike" data-j="${j}" aria-label="${out ? "Restore" : "Eliminate"} choice ${LET[j]}" title="${out ? "Restore" : "Eliminate"}">✕</button></label>`;
+  }).join("") + `</div></section>`;
+  work.innerHTML = h;
   work.querySelectorAll("[data-k]").forEach(el => { if (S.hl[el.dataset.k]) el.innerHTML = S.hl[el.dataset.k]; });
   const ps = work.querySelector(".passage"); if (ps) ps.scrollTop = keepScroll || 0;
   $("#prevBtn").disabled = i === 0; $("#nextBtn").disabled = i === N - 1;
@@ -401,16 +501,12 @@ $("#work").addEventListener("click", e => {
   if (e.target.closest("#flagBtn")) { S.flag.has(S.cur) ? S.flag.delete(S.cur) : S.flag.add(S.cur); render(); }
 });
 $("#work").addEventListener("change", e => {
-  const t = e.target, q = Q[S.cur];
-  if (t.name !== "c" + S.cur) return;
-  const j = +t.value;
-  if (q.type === "multi") { const a = new Set(S.ans[S.cur] || []); t.checked ? a.add(j) : a.delete(j); S.ans[S.cur] = [...a].sort(); }
-  else S.ans[S.cur] = j;
-  S.out[S.cur].delete(j); render();
-});
-$("#work").addEventListener("input", e => {
-  if (e.target.id === "entry" || e.target.id === "wr") { S.ans[S.cur] = e.target.value; renderNums(); }
-  if (e.target.id === "wr") $("#wc").textContent = words(e.target.value) + " words";
+  const t = e.target; if (t.name !== "c" + S.cur) return;
+  const j = +t.value, id = Q[S.cur].passage, now = Date.now();
+  S.ans[S.cur] = j; S.out[S.cur].delete(j);
+  if (!S.firstAns[id]) S.firstAns[id] = now;
+  const sec = secOf(S.cur); if (!S.doneAt[id] && secDone(sec)) S.doneAt[id] = now;
+  render();
 });
 $("#prevBtn").addEventListener("click", () => go(S.cur - 1));
 $("#nextBtn").addEventListener("click", () => go(S.cur + 1));
@@ -438,139 +534,181 @@ $("#readerBtn").addEventListener("click", e => { S.reader = !S.reader; e.current
 document.addEventListener("pointermove", e => { if (S.reader) reader.style.top = (e.clientY - reader.offsetHeight / 2) + "px"; });
 $("#zoomBtn").addEventListener("click", e => { S.zoom = (S.zoom + 1) % 3; e.currentTarget.setAttribute("aria-pressed", S.zoom > 0); e.currentTarget.textContent = ["Zoom","Zoom 2×","Zoom off"][S.zoom]; render(); });
 $("#clockBtn").addEventListener("click", e => { S.showClock = !S.showClock; e.currentTarget.setAttribute("aria-pressed", S.showClock); tick(); });
-function tick() { if (!S.done) $("#clock").textContent = S.showClock ? fmtDur(Date.now() - S.start) : "Show time"; }
-document.addEventListener("visibilitychange", () => { if (document.hidden && S.start && !S.done) S.leaves++; });
-window.addEventListener("beforeunload", e => { if (S.start && !S.blob) { e.preventDefault(); e.returnValue = ""; } });
+window.addEventListener("beforeunload", e => { if (S.start && !S.png) { e.preventDefault(); e.returnValue = ""; } });
 
 /* --- review & submit --- */
 $("#reviewBtn").addEventListener("click", () => {
-  const un = Q.filter((_, i) => !answered(i)).length;
-  $("#revSum").textContent = `${N - un} of ${N} answered · ${un} unanswered · ${S.flag.size} flagged`;
-  $("#revGrid").innerHTML = Q.map((_, i) => `<button data-go="${i}" class="${answered(i) ? "" : "un"}${S.flag.has(i) ? " flg" : ""}">
-    <b>Question ${i+1}</b><span class="st">${S.flag.has(i) ? "Flagged" : answered(i) ? "Answered" : "Not answered"}</span></button>`).join("");
+  const done = SECS.filter(secDone).length;
+  $("#revSum").textContent = done >= NEED ? `You have finished ${done} passage${done > 1 ? "s" : ""}. You can submit now, or keep working.`
+    : `Finish every question for ${NEED === 1 ? "one passage" : NEED + " passages"} before you submit.`;
+  $("#revSecs").innerHTML = SECS.map((s, k) => {
+    const c = secCount(s), d = secDone(s);
+    return `<div class="sec"><h2>Passage ${k+1}: ${esc(s.name)} <span class="st${d ? " done" : ""}">${d ? "Finished" : `${c} of ${s.qs.length} answered`}</span></h2>
+      <div class="grid">${s.qs.map(i => `<button data-go="${i}" class="${answered(i) ? "" : "un"}${S.flag.has(i) ? " flg" : ""}">
+        <b>Question ${i+1}</b><span class="st">${S.flag.has(i) ? "Flagged" : answered(i) ? "Answered" : "Not answered"}</span></button>`).join("")}</div></div>`;
+  }).join("");
   show("review");
 });
-$("#revGrid").addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) { show("test"); go(+b.dataset.go); } });
+$("#revSecs").addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) { show("test"); go(+b.dataset.go); } });
 $("#backToTest").addEventListener("click", () => show("test"));
 $("#submitBtn").addEventListener("click", () => {
-  const un = Q.filter((_, i) => !answered(i)).length;
-  $("#confirmMsg").textContent = un ? `You have ${un} unanswered question${un > 1 ? "s" : ""}.` : "You have answered every question.";
+  const done = SECS.filter(secDone), partial = SECS.filter(s => !secDone(s) && secCount(s) > 0);
+  if (done.length < NEED) {
+    $("#confirmTitle").textContent = "Not finished yet";
+    const best = SECS.slice().sort((a, b) => secCount(b) / b.qs.length - secCount(a) / a.qs.length)[0];
+    $("#confirmMsg").textContent = secCount(best) ? `You still need to answer every question for one passage. Your closest is Passage ${SECS.indexOf(best)+1}, with ${best.qs.length - secCount(best)} question${best.qs.length - secCount(best) > 1 ? "s" : ""} left.`
+      : "You still need to answer every question for one passage.";
+    $("#yesBtn").hidden = true; $("#noBtn").textContent = "Keep working";
+  } else {
+    $("#confirmTitle").textContent = "Submit your test?";
+    $("#confirmMsg").textContent = `Finished: ${done.map(s => "Passage " + (SECS.indexOf(s)+1)).join(", ")}.` + (partial.length ? ` Unfinished passages will show as not finished.` : "") + " After you submit, you cannot change your answers.";
+    $("#yesBtn").hidden = false; $("#noBtn").textContent = "Go back";
+  }
   $("#confirmDlg").showModal();
 });
 $("#noBtn").addEventListener("click", () => $("#confirmDlg").close());
 $("#yesBtn").addEventListener("click", () => { $("#confirmDlg").close(); finish(); });
 
-function correct(q, a) {
-  if (q.type === "mc") return a === idx(q.answer);
-  if (q.type === "multi") { const k = q.answer.map(idx); return Array.isArray(a) && a.length === k.length && k.every(x => a.includes(x)); }
-  const norm = v => String(v ?? "").trim().toLowerCase().replace(/[\s,]/g, "");
-  return q.answer.some(x => norm(x) === norm(a) || (norm(a) !== "" && !isNaN(norm(a)) && parseFloat(norm(x)) === parseFloat(norm(a))));
-}
-
-/* --- certificate (drawn as an image so it can be downloaded or saved) --- */
+/* --- certificate --- */
 function wrap(ctx, text, maxW) {
-  const out = [];
-  for (const para of String(text).split(/\n/)) {
-    let line = "";
-    for (const w of para.split(/\s+/).filter(Boolean)) {
-      const t = line ? line + " " + w : w;
-      if (ctx.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t;
-    }
-    out.push(line);
+  const out = []; let line = "";
+  for (const w of String(text).split(/\s+/).filter(Boolean)) {
+    const t = line ? line + " " + w : w;
+    if (ctx.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t;
   }
+  if (line) out.push(line);
   return out;
 }
 async function drawCertificate(d) {
-  try { await Promise.all(['600 40px "Source Serif 4"','400 30px "Source Sans 3"','700 30px "Source Sans 3"','italic 400 30px "Source Sans 3"'].map(f => document.fonts.load(f))); } catch (e) {}
-  const W = 1700, M = 150, SERIF = '"Source Serif 4", Georgia, serif', SANS = '"Source Sans 3", Arial, sans-serif', NAVY = "#1f3a64", GREY = "#4a5260";
-  const c = document.createElement("canvas"), x = c.getContext("2d");
-  x.font = `400 30px ${SANS}`;
-  const wrLines = d.written ? wrap(x, d.written.text || "(No response)", W - 2*M - 40) : [];
-  x.font = `italic 400 26px ${SANS}`;
-  const wrPrompt = d.written ? wrap(x, d.written.prompt, W - 2*M - 40) : [];
-  const H = d.written ? Math.max(2200, 1800 + 150 + wrPrompt.length * 36 + wrLines.length * 44) : 1620;
-  c.width = W; c.height = H; x.font = `400 30px ${SANS}`;
+  try { await Promise.all(['600 40px "Source Serif 4"','400 30px "Source Sans 3"','700 30px "Source Sans 3"'].map(f => document.fonts.load(f))); } catch (e) {}
+  const W = 1700, H = 2200, M = 150, SERIF = '"Source Serif 4", Georgia, serif', SANS = '"Source Sans 3", Arial, sans-serif', NAVY = "#1f3a64", GREY = "#5a6473", INK = "#1b1f27";
+  const c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
   x.fillStyle = "#fffdf7"; x.fillRect(0, 0, W, H);
   x.strokeStyle = NAVY; x.lineWidth = 14; x.strokeRect(40, 40, W - 80, H - 80); x.lineWidth = 4; x.strokeRect(70, 70, W - 140, H - 140);
-  const cx = W / 2; x.textAlign = "center"; x.textBaseline = "alphabetic";
+  const cx = W / 2; x.textAlign = "center";
+  const box = (bx, by, bw, bh) => { x.beginPath(); x.roundRect ? x.roundRect(bx, by, bw, bh, 14) : x.rect(bx, by, bw, bh); x.stroke(); };
   // seal
   x.fillStyle = NAVY; x.beginPath();
-  for (let k = 0; k < 48; k++) { const a = k * Math.PI / 24, r = k % 2 ? 92 : 104; x.lineTo(cx + r * Math.cos(a), 250 + r * Math.sin(a)); }
-  x.fill(); x.strokeStyle = "#e0a100"; x.lineWidth = 5; x.beginPath(); x.arc(cx, 250, 74, 0, 7); x.stroke();
-  x.strokeStyle = "#fff"; x.lineWidth = 14; x.lineCap = "round"; x.lineJoin = "round"; x.beginPath(); x.moveTo(cx - 36, 252); x.lineTo(cx - 10, 278); x.lineTo(cx + 40, 222); x.stroke();
-  x.fillStyle = NAVY; x.font = `600 92px ${SERIF}`; x.fillText("Certificate of Completion", cx, 470);
-  x.fillStyle = GREY; x.font = `400 36px ${SANS}`; x.fillText("This certifies that", cx, 545);
-  x.fillStyle = "#1b1f27"; let ns = 104; x.font = `600 ${ns}px ${SERIF}`;
+  for (let k = 0; k < 48; k++) { const a = k * Math.PI / 24, r = k % 2 ? 74 : 84; x.lineTo(cx + r * Math.cos(a), 200 + r * Math.sin(a)); }
+  x.fill(); x.strokeStyle = "#e0a100"; x.lineWidth = 4; x.beginPath(); x.arc(cx, 200, 60, 0, 7); x.stroke();
+  x.strokeStyle = "#fff"; x.lineWidth = 12; x.lineCap = "round"; x.lineJoin = "round"; x.beginPath(); x.moveTo(cx - 29, 202); x.lineTo(cx - 8, 223); x.lineTo(cx + 32, 178); x.stroke();
+  x.fillStyle = NAVY; x.font = `600 84px ${SERIF}`; x.fillText("Certificate of Completion", cx, 375);
+  x.fillStyle = GREY; x.font = `400 34px ${SANS}`; x.fillText("This certifies that", cx, 440);
+  x.fillStyle = INK; let ns = 96; x.font = `600 ${ns}px ${SERIF}`;
   while (x.measureText(d.name).width > W - 2*M && ns > 50) { ns -= 4; x.font = `600 ${ns}px ${SERIF}`; }
-  x.fillText(d.name, cx, 680);
-  x.strokeStyle = NAVY; x.lineWidth = 3; x.beginPath(); x.moveTo(cx - 520, 715); x.lineTo(cx + 520, 715); x.stroke();
-  x.fillStyle = GREY; x.font = `400 36px ${SANS}`; x.fillText("completed the practice test", cx, 785);
-  x.fillStyle = "#1b1f27"; x.font = `700 48px ${SANS}`; x.fillText(d.test, cx, 855);
-  // stat boxes
-  const bw = (W - 2*M - 60) / 3, stats = [["Multiple-choice score", d.score], ["Percent correct", d.pct + "%"], ["Time taken", d.time]];
-  stats.forEach(([k, v], i) => {
-    const bx = M + i * (bw + 30);
-    x.strokeStyle = "#cdd3dc"; x.lineWidth = 2; x.beginPath(); x.roundRect ? x.roundRect(bx, 920, bw, 190, 14) : x.rect(bx, 920, bw, 190); x.stroke();
-    x.fillStyle = "#5a6473"; x.font = `400 30px ${SANS}`; x.fillText(k, bx + bw/2, 975);
-    x.fillStyle = NAVY; x.font = `700 72px ${SANS}`; x.fillText(v, bx + bw/2, 1070);
+  x.fillText(d.name, cx, 555);
+  x.strokeStyle = NAVY; x.lineWidth = 3; x.beginPath(); x.moveTo(cx - 520, 588); x.lineTo(cx + 520, 588); x.stroke();
+  x.fillStyle = GREY; x.font = `400 34px ${SANS}`; x.fillText(`completed this passage on the practice test ${d.test}`, cx, 650);
+  x.fillStyle = INK; x.font = `700 50px ${SANS}`; let y = 725;
+  for (const l of wrap(x, d.passage, W - 2*M - 40)) { x.fillText(l, cx, y); y += 60; }
+  // headline stats
+  y += 10; const bw = (W - 2*M - 60) / 3;
+  [["Score", d.score], ["Percent correct", d.pct + "%"], ["Time on this passage", d.time]].forEach(([k, v], i) => {
+    const bx = M + i * (bw + 30); x.strokeStyle = "#cdd3dc"; x.lineWidth = 2; box(bx, y, bw, 180);
+    x.fillStyle = GREY; x.font = `400 30px ${SANS}`; x.fillText(k, bx + bw/2, y + 55);
+    x.fillStyle = NAVY; x.font = `700 70px ${SANS}`; x.fillText(v, bx + bw/2, y + 140);
   });
-  // details
-  const rows = [["Teacher / class", d.klass || "—"], ["Questions answered", d.answered], ["Started", d.started], ["Submitted", d.when],
-                ["Left the test window", d.leaves], ["Verification code", d.code]];
-  const cw = (W - 2*M - 60) / 2; x.textBaseline = "alphabetic";
-  rows.forEach(([k, v], i) => {
-    const col = i % 2, rx = M + col * (cw + 60), ry = 1200 + Math.floor(i / 2) * 70;
-    x.textAlign = "left"; x.fillStyle = "#5a6473"; x.font = `400 30px ${SANS}`; x.fillText(k, rx, ry);
-    x.textAlign = "right"; x.fillStyle = "#1b1f27"; x.font = k === "Verification code" ? `700 34px ui-monospace, Menlo, monospace` : `700 30px ${SANS}`; x.fillText(v, rx + cw, ry);
-    x.strokeStyle = "#cdd3dc"; x.setLineDash([3, 6]); x.beginPath(); x.moveTo(rx, ry + 20); x.lineTo(rx + cw, ry + 20); x.stroke(); x.setLineDash([]);
-  });
-  let y = 1490; x.textAlign = "left";
-  if (d.written) {
-    x.fillStyle = NAVY; x.font = `700 36px ${SANS}`; x.fillText(`Written response — Question ${d.written.n} (scored by teacher, 0–${d.written.points} points)`, M, y);
-    y += 50; x.fillStyle = "#5a6473"; x.font = `italic 400 26px ${SANS}`; wrPrompt.forEach(l => { x.fillText(l, M + 20, y); y += 36; });
-    y += 14; const boxTop = y - 10;
-    x.fillStyle = "#1b1f27"; x.font = `400 30px ${SANS}`; y += 30; wrLines.forEach(l => { x.fillText(l, M + 20, y); y += 44; });
-    x.strokeStyle = "#cdd3dc"; x.lineWidth = 2; x.strokeRect(M, boxTop, W - 2*M, y - boxTop);
-    y += 30;
+  y += 245;
+  const rows = (list, top) => { const cw = (W - 2*M - 60) / 2; list.forEach(([k, v, warn], i) => {
+    const rx = M + (i % 2) * (cw + 60), ry = top + Math.floor(i / 2) * 64;
+    x.textAlign = "left"; x.fillStyle = GREY; x.font = `400 29px ${SANS}`; x.fillText(k, rx, ry);
+    x.textAlign = "right"; x.fillStyle = warn ? "#b3261e" : INK; x.font = k === "Verification code" ? `700 32px ui-monospace, Menlo, monospace` : `700 29px ${SANS}`; x.fillText(v, rx + cw, ry);
+    x.strokeStyle = "#cdd3dc"; x.lineWidth = 2; x.setLineDash([3, 6]); x.beginPath(); x.moveTo(rx, ry + 20); x.lineTo(rx + cw, ry + 20); x.stroke(); x.setLineDash([]);
+  }); return top + Math.ceil(list.length / 2) * 64; };
+  y = rows([["Teacher / class", d.klass || "—"], ["Submitted", d.when], ["Started", d.started], ["Total time in test", d.total],
+            ["Average time per question", d.perQ, d.rushed], ["Passages looked at", d.previewed]], y);
+  // focus
+  y += 50; x.textAlign = "left"; x.fillStyle = NAVY; x.font = `700 40px ${SANS}`; x.fillText("Focus", M, y);
+  x.textAlign = "right"; x.font = `700 40px ${SANS}`; x.fillText(`${d.focus}% of test time on task`, W - M, y);
+  y += 30; const bh = 34, tot = Math.max(1, d.onTask + d.idle + d.away), bwid = W - 2*M; let bx = M;
+  [[d.onTask, NAVY], [d.idle, "#e0a100"], [d.away, "#b3261e"]].forEach(([v, col]) => { const w = bwid * v / tot; x.fillStyle = col; x.fillRect(bx, y, w, bh); bx += w; });
+  x.strokeStyle = "#cdd3dc"; x.lineWidth = 2; x.strokeRect(M, y, bwid, bh);
+  y += bh + 40; x.font = `400 27px ${SANS}`; let lx = M;
+  [["Working in the test", NAVY], [`No activity ${TEST.idleMinutes || 2}+ min`, "#e0a100"], ["Away from the test window", "#b3261e"]].forEach(([t, col]) => {
+    x.fillStyle = col; x.fillRect(lx, y - 20, 22, 22); x.fillStyle = GREY; x.textAlign = "left"; x.fillText(t, lx + 32, y); lx += x.measureText(t).width + 80; });
+  y += 60;
+  y = rows([["Left the test window", d.leftStr, d.awayCount > 0], ["No activity for " + (TEST.idleMinutes || 2) + "+ minutes", d.idleStr, d.idleCount > 0]], y);
+  if (d.rushed) { y += 34; x.textAlign = "left"; x.fillStyle = "#b3261e"; x.font = `700 29px ${SANS}`;
+    x.fillText(`Note: answered in under ${TEST.rushSeconds || 20} seconds per question on average.`, M, y); y += 20; }
+  if (d.others.length) {
+    y += 46; x.textAlign = "left"; x.fillStyle = NAVY; x.font = `700 32px ${SANS}`; x.fillText("Other passages", M, y); y += 14;
+    y += 36;
+    for (const o of d.others.slice(0, 3)) {
+      x.textAlign = "left"; x.fillStyle = GREY; x.font = `400 29px ${SANS}`; x.fillText(o.name, M, y);
+      x.textAlign = "right"; x.fillStyle = INK; x.font = `700 29px ${SANS}`; x.fillText(o.str, W - M, y);
+      x.strokeStyle = "#cdd3dc"; x.lineWidth = 2; x.setLineDash([3, 6]); x.beginPath(); x.moveTo(M, y + 20); x.lineTo(W - M, y + 20); x.stroke(); x.setLineDash([]);
+      y += 64;
+    }
   }
-  x.textAlign = "center"; x.fillStyle = "#5a6473"; x.font = `400 26px ${SANS}`;
+  y = Math.max(y + 40, H - 230);
+  x.textAlign = "left"; x.fillStyle = GREY; x.font = `400 29px ${SANS}`; x.fillText("Verification code", M, y);
+  x.textAlign = "right"; x.fillStyle = INK; x.font = `700 34px ui-monospace, Menlo, monospace`; x.fillText(d.code, W - M, y);
+  x.textAlign = "center"; x.fillStyle = GREY; x.font = `400 25px ${SANS}`;
   x.fillText("Practice test only. No answers or scores were saved or sent.", cx, H - 120);
-  return await new Promise(res => c.toBlob(res, "image/png"));
+  const toBlob = t => new Promise(r => c.toBlob(r, t, 0.92));
+  return { png: await toBlob("image/png"), jpg: await toBlob("image/jpeg"), w: W, h: H };
+}
+
+/* one-page PDF wrapping the certificate image (no library needed) */
+async function makePdf(jpgBlob, w, h) {
+  const img = new Uint8Array(await jpgBlob.arrayBuffer()), enc = new TextEncoder(), parts = [], off = [];
+  let len = 0; const put = b => { b = typeof b === "string" ? enc.encode(b) : b; parts.push(b); len += b.length; };
+  const PW = 612, PH = 792, sc = Math.min(PW / w, PH / h), iw = (w * sc).toFixed(2), ih = (h * sc).toFixed(2), ix = ((PW - w * sc) / 2).toFixed(2), iy = ((PH - h * sc) / 2).toFixed(2);
+  const content = `q ${iw} 0 0 ${ih} ${ix} ${iy} cm /Im0 Do Q`;
+  put("%PDF-1.4\n%âãÏÓ\n");
+  off[1] = len; put("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+  off[2] = len; put("2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
+  off[3] = len; put(`3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`);
+  off[4] = len; put(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.length} >>\nstream\n`); put(img); put("\nendstream\nendobj\n");
+  off[5] = len; put(`5 0 obj\n<< /Length ${content.length} >>\nstream\n${content}\nendstream\nendobj\n`);
+  const xref = len;
+  put("xref\n0 6\n0000000000 65535 f \n" + off.slice(1).map(o => String(o).padStart(10, "0") + " 00000 n \n").join(""));
+  put(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(parts, { type:"application/pdf" });
 }
 
 async function finish() {
-  S.done = true; S.end = Date.now();
-  let pts = 0, max = 0, written = null;
-  Q.forEach((q, i) => {
-    if (q.type === "written") { written = { n: i + 1, prompt: q.stem, text: String(S.ans[i] || "").trim(), points: q.points ?? 2 }; return; }
-    const w = q.points ?? 1; max += w; if (correct(q, S.ans[i])) pts += w;
-  });
-  const time = fmtDur(S.end - S.start), when = fmtWhen(new Date(S.end)), score = `${pts} / ${max}`;
-  const d = { name:S.name, klass:S.klass, test:TEST.title, score, pct: max ? Math.round(pts / max * 100) : 0, time, when,
-    started: fmtWhen(new Date(S.start)), answered: `${Q.filter((_, i) => answered(i)).length} of ${N}`,
-    leaves: S.leaves + (S.leaves === 1 ? " time" : " times"), code: certCode(S.name, score, time, when), written };
+  tick(); S.done = true; S.end = Date.now();
+  const doneSecs = SECS.filter(secDone).sort((a, b) => S.doneAt[a.id] - S.doneAt[b.id]);
+  const main = doneSecs[0], correct = s => s.qs.filter(i => S.ans[i] === LET.indexOf(Q[i].answer)).length;
+  const pts = correct(main), max = main.qs.length, onMain = S.onMs[main.id] || 0;
+  const time = fmtDur(onMain), when = fmtWhen(new Date(S.end)), score = `${pts} / ${max}`;
+  const onTask = Object.values(S.onMs).reduce((a, b) => a + b, 0), total = S.end - S.start;
+  const perQ = onMain / max, rushed = perQ < (TEST.rushSeconds || 20) * 1000;
+  const others = SECS.filter(s => s !== main && (secCount(s) > 0 || (S.onMs[s.id] || 0) > 5000)).map(s => ({
+    name: s.name, str: secDone(s) ? `finished, ${correct(s)} / ${s.qs.length} correct, ${fmtDur(S.onMs[s.id] || 0)}`
+      : secCount(s) ? `${secCount(s)} of ${s.qs.length} answered, not finished` : `looked at for ${fmtDur(S.onMs[s.id] || 0)}` }));
+  const d = { name:S.name, klass:S.klass, test:TEST.title, passage:main.name + (TEST.passages[main.id].by ? " by " + TEST.passages[main.id].by.split("\n")[0] : ""),
+    score, pct: Math.round(pts / max * 100), time, when, started: fmtWhen(new Date(S.start)), total: fmtDur(total),
+    perQ: fmtDur(perQ), rushed, previewed: `${SECS.filter(s => (S.onMs[s.id] || 0) >= 5000).length} of ${SECS.length}`,
+    focus: Math.round(onTask / Math.max(1, onTask + S.idleMs + S.awayMs) * 100), onTask, idle: S.idleMs, away: S.awayMs,
+    awayCount: S.awayCount, idleCount: S.idleCount,
+    leftStr: S.awayCount ? `${times(S.awayCount)} (${fmtDur(S.awayMs)} away)` : "Never",
+    idleStr: S.idleCount ? `${times(S.idleCount)} (${fmtDur(S.idleMs)})` : "Never",
+    others, code: certCode(S.name, score, time, when) };
   show("cert"); $("#dlMsg").textContent = "Making your certificate…";
-  S.blob = await drawCertificate(d);
-  const img = $("#certImg"); img.src = URL.createObjectURL(S.blob);
-  img.alt = `Certificate of completion for ${d.name}, ${d.test}. Multiple-choice score ${d.score} (${d.pct}%). Time taken ${d.time}. Submitted ${d.when}. Verification code ${d.code}.`;
+  const art = await drawCertificate(d);
+  S.png = art.png; S.pdf = await makePdf(art.jpg, art.w, art.h);
+  const img = $("#certImg"); img.src = URL.createObjectURL(S.png);
+  img.alt = `Certificate for ${d.name}: ${d.passage}. Score ${d.score} (${d.pct}%). Time on passage ${d.time}. Focus ${d.focus}%. Left the test window: ${d.leftStr}. Submitted ${d.when}. Verification code ${d.code}.`;
   $("#dlMsg").textContent = "";
   const day = new Date(S.end), ds = `${day.getFullYear()}-${String(day.getMonth()+1).padStart(2,"0")}-${String(day.getDate()).padStart(2,"0")}`;
-  S.filename = `Certificate - ${S.name.replace(/[^\w .-]/g,"")} - ${TEST.title.replace(/[^\w .-]/g,"").replace(/\s+/g," ").trim()} - ${ds}.png`;
+  S.base = `Certificate - ${S.name.replace(/[^\w .-]/g,"")} - ${main.name.replace(/[^\w .-]/g,"").trim()} - ${ds}`;
 }
-$("#dlBtn").addEventListener("click", async () => {
-  if (!S.blob) return;
+async function save(blob, filename) {
   const msg = $("#dlMsg");
   if (dl) {
-    try { await dl.save({ filename: S.filename, data: S.blob }); msg.textContent = "Saved. Look in your Downloads folder."; return; }
+    try { await dl.save({ filename, data: blob }); msg.textContent = "Saved. Look in your Downloads folder."; return; }
     catch (e) { if (e && e.code === "declined") { msg.textContent = "Download canceled."; return; } }
   }
   try {
-    const a = document.createElement("a"); a.href = $("#certImg").src; a.download = S.filename;
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename;
     document.body.append(a); a.click(); a.remove();
     msg.textContent = "Downloading. Look in your Downloads folder. If nothing appears, use Save image below.";
   } catch (e) { msg.textContent = "Download isn't allowed here. Right-click or press and hold the certificate and choose Save image."; }
-});
-$("#printBtn").addEventListener("click", () => { try { window.print(); } catch (e) {} });
+}
+$("#dlPdf").addEventListener("click", () => { if (S.pdf) save(S.pdf, S.base + ".pdf"); });
+$("#dlImg").addEventListener("click", () => { if (S.png) save(S.png, S.base + ".png"); });
 
 /* --- teacher verification --- */
 const openVerify = () => { $("#verifyDlg").showModal(); $("#vName").focus(); };
