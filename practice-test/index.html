@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>English II EOC practice test</title>
-<meta name="claude:search" content="An English II end-of-course practice test laid out like the NC Test online delivery window: students sign in, read an informational article and a short story in a left pane, answer multiple-choice questions and one written response using a highlighter, answer eliminator, line reader, zoom and flag-for-review, then review and submit. It produces a downloadable completion certificate image with the student's name, time taken, score and written response. Nothing is saved or sent.">
+<meta name="claude:search" content="An English II end-of-course practice test laid out like the NC Test online delivery window: students sign in, read an informational article and a short story in a left pane, answer multiple-choice questions using a highlighter, answer eliminator, line reader, zoom and flag-for-review, then review and submit. It produces a downloadable completion certificate image with the student's name, time taken, score Nothing is saved or sent.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
 <style>
@@ -235,7 +235,7 @@ const TEST = {
   title: "English II — EOC Practice",
   accessCode: "",          // e.g. "LACE" to require a code at sign-in; "" for none
   secret: "change-me",     // any word; makes certificate codes unique to your copy
-  intro: "Read each selection and answer the questions that follow. For multiple-choice questions, choose the best answer. Question 15 asks you to answer in writing: type your answer in the box.",
+  intro: "Read each selection and answer the questions that follow. For multiple-choice questions, choose the best answer.",
   credits: "Selections and questions are released items from the 2019 English II End-of-Course assessment, North Carolina Department of Public Instruction. “The Art of Brazilian Lace” by Laura Morelli, from National Geographic Traveler, February 2008, copyright © 2008 Laura Morelli/National Geographic Image Collection, reprinted by permission. “The Cloak” by Nikolai Vasilievich Gogol, as adapted in the released test.",
   passages: {
     lace: { kind:"article", title:"The Art of Brazilian Lace", by:"Laura Morelli",
@@ -290,8 +290,7 @@ const TEST = {
     { type:"mc", passage:"cloak", stem:"How does the author create suspense in paragraph 5?",
       choices:["by saying Alex never gave any advice to anyone or took any advice himself","by saying Alex had a salary of only 400 rubles a year","by saying Alex’s life would have flowed on, perhaps to extreme old age","by saying Alex’s career continued peacefully"], answer:"C" },
     { type:"mc", passage:"cloak", stem:"Which detail from the text emphasizes the idea that Alex’s occupation is his favorite activity?",
-      choices:["“If his pay had been in proportion to his zeal, he would, perhaps, . . . have been made even a councilor of state.”","“Moreover, it is impossible to say that no attention was paid to him.”","“He gave no thought to his clothes: his uniform was not green, but a sort of rusty-meal color.”","“If there happened to be none, he took copies for himself, for his own gratification . . .”"], answer:"D" },
-    { type:"written", passage:"cloak", points:2, stem:"Analyze how Alex’s actions in paragraphs 3 and 4 develop the theme of the text. Use at least one example from the text to support your answer. Explain how the textual evidence supports your answer." }
+      choices:["“If his pay had been in proportion to his zeal, he would, perhaps, . . . have been made even a councilor of state.”","“Moreover, it is impossible to say that no attention was paid to him.”","“He gave no thought to his clothes: his uniform was not green, but a sort of rusty-meal color.”","“If there happened to be none, he took copies for himself, for his own gratification . . .”"], answer:"D" }
   ]
 };
 /* ===================================================================== */
@@ -489,7 +488,7 @@ async function drawCertificate(d) {
   const wrLines = d.written ? wrap(x, d.written.text || "(No response)", W - 2*M - 40) : [];
   x.font = `italic 400 26px ${SANS}`;
   const wrPrompt = d.written ? wrap(x, d.written.prompt, W - 2*M - 40) : [];
-  const H = Math.max(2200, 1640 + (d.written ? 150 + wrPrompt.length * 36 + wrLines.length * 44 : 0) + 160);
+  const H = d.written ? Math.max(2200, 1800 + 150 + wrPrompt.length * 36 + wrLines.length * 44) : 1620;
   c.width = W; c.height = H; x.font = `400 30px ${SANS}`;
   x.fillStyle = "#fffdf7"; x.fillRect(0, 0, W, H);
   x.strokeStyle = NAVY; x.lineWidth = 14; x.strokeRect(40, 40, W - 80, H - 80); x.lineWidth = 4; x.strokeRect(70, 70, W - 140, H - 140);
