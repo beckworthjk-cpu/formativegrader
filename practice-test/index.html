@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NC Test-style practice test</title>
+<meta name="claude:search" content="A practice test modeled on the NC Test online testing layout: students sign in, answer one item at a time with a passage pane, highlighter, answer eliminator, line reader, zoom and flag-for-review, then check a review screen and submit. At the end it shows a printable completion certificate with the student's name, time taken and score. Nothing is saved or sent anywhere.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, institutional, exam-room plain; nothing that distracts a test taker.
+   IDEA: a secure online test delivery window, then a paper completion certificate.
+   PICTURE: the test window itself — toolbar, passage + item panes, numbered navigator.
+   COLOUR and TYPE: slate-blue toolbar #1f3a64, white item panes, amber flag accent; Source Sans 3, Source Serif 4 on the certificate.
+   LAYOUT: fixed top toolbar, split passage/question workspace, fixed bottom navigator. */
+:root{color-scheme:light dark;--bg:light-dark(#e9edf3,#10151d);--pane:light-dark(#fff,#18202b);--ink:light-dark(#14181f,#e6ebf2);--mute:light-dark(#5a6473,#9aa6b6);--bar:light-dark(#1f3a64,#16243a);--bar2:light-dark(#2c4c7e,#203453);--line:light-dark(#cfd6e0,#2c3846);--sel:light-dark(#dce8fb,#1f3a64);--selb:light-dark(#1f5fc4,#7fb0ff);--flag:#e0a100;--ok:light-dark(#1d7a3c,#5fd38a);--hl:light-dark(#fff07a,#7a6a00)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--pane);padding:0 16px}
+button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid var(--selb);outline-offset:2px}
+.primary{background:var(--selb);color:#fff;border-color:transparent;font-weight:600}
+:root .primary{background:light-dark(#1f5fc4,#3b7be0)}
+.screen{display:none}.screen.on{display:block}
+.card{max-width:720px;margin:clamp(16px,6vh,72px) auto;background:var(--pane);border:1px solid var(--line);border-radius:10px;padding:clamp(20px,4vw,40px)}
+.card h1{font-size:clamp(28px,4vw,38px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 24px}
+.field{display:grid;gap:6px;margin:0 0 18px}.field span{font-weight:600}
+.field input{min-height:48px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-size:17px}
+.tools-list{display:grid;gap:10px;padding:0;list-style:none;margin:0 0 24px}
+.tools-list li{display:grid;grid-template-columns:150px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.tools-list b{font-weight:600}
+.small{font-size:14px;color:var(--mute)}
+.err{color:#c62828;font-weight:600;min-height:1.5em}
+/* test window */
+#test.on{display:grid;grid-template-rows:auto 1fr auto;height:100dvh}
+.top{background:var(--bar);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px max(2vw,12px)}
+.who{flex:1 1 240px;line-height:1.25}.who b{display:block;font-size:17px}.who span{font-size:14px;opacity:.85}
+.top button{background:var(--bar2);border-color:transparent;color:#fff;min-height:40px;padding:0 12px;font-size:15px}
+.top button[aria-pressed=true]{background:#fff;color:#1f3a64}
+.clock{font-variant-numeric:tabular-nums;font-size:15px;white-space:nowrap}
+.work{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding:12px max(2vw,12px);overflow:hidden}
+.work.split{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.pane{background:var(--pane);border:1px solid var(--line);border-radius:8px;overflow:auto;padding:clamp(16px,2.4vw,28px);position:relative}
+.pane h2{font-size:20px;margin:0 0 12px}
+.passage p{margin:0 0 1em}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.qnum{font-weight:700;font-size:18px}
+.flagbtn[aria-pressed=true]{background:var(--flag);border-color:var(--flag);color:#1b1300}
+.stem{margin:0 0 18px;font-size:1.05em}
+.hint{font-size:14px;color:var(--mute);margin:-8px 0 14px}
+.choices{display:grid;gap:10px}
+.choice{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;border:2px solid var(--line);border-radius:8px;padding:8px 8px 8px 12px;cursor:pointer;min-height:52px}
+.choice:hover{border-color:var(--selb)}
+.choice.sel{background:var(--sel);border-color:var(--selb)}
+.choice input{width:20px;height:20px;margin:0;accent-color:var(--selb)}
+.choice .let{font-weight:700;margin-right:6px}
+.choice.out .txt{text-decoration:line-through;opacity:.45}
+.strike{min-height:36px;width:36px;padding:0;font-size:18px;line-height:1;border-color:transparent;background:transparent;color:var(--mute)}
+.strike:hover{border-color:var(--line)}
+.answer-in{min-height:48px;width:min(320px,100%);padding:8px 12px;border:2px solid var(--line);border-radius:6px;background:var(--bg);font-size:18px}
+mark{background:var(--hl);color:inherit;padding:0 1px}
+.zoom1{font-size:19px}.zoom2{font-size:22px}
+.reader{position:fixed;left:0;right:0;height:2.2em;pointer-events:none;border-block:2px solid var(--selb);background:light-dark(rgba(31,95,196,.07),rgba(127,176,255,.1));box-shadow:0 0 0 100vmax light-dark(rgba(0,0,0,.28),rgba(0,0,0,.45));display:none;z-index:5}
+.nav{background:var(--pane);border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:8px max(2vw,12px)}
+.nums{display:flex;gap:6px;overflow-x:auto;flex:1;padding:4px 2px;scrollbar-width:thin}
+.num{flex:none;min-width:44px;position:relative;padding:0;font-weight:600}
+.num.ans{background:var(--sel)}
+.num.cur{outline:3px solid var(--selb);outline-offset:-3px}
+.num.flg::after{content:"";position:absolute;top:3px;right:3px;width:9px;height:9px;border-radius:50%;background:var(--flag)}
+/* review */
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin:0 0 16px;font-size:15px;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:0 0 24px}
+.grid button{display:flex;justify-content:space-between;align-items:center;text-align:left}
+.grid .st{font-size:14px;color:var(--mute)}
+.grid .flg .st{color:var(--flag);font-weight:700}
+.grid .un{border-color:#c62828}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--pane);color:var(--ink);max-width:460px;padding:24px}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+/* certificate */
+#cert.on{display:block;padding:clamp(12px,3vw,40px) 12px}
+.cert{max-width:860px;margin:0 auto;background:#fffdf7;color:#1b1f27;border:10px double #1f3a64;padding:clamp(22px,5vw,56px);text-align:center;position:relative}
+.cert .seal{width:88px;height:88px;margin:0 auto 10px}
+.cert h1{font:600 clamp(28px,5vw,46px)/1.05 "Source Serif 4",Georgia,serif;margin:0 0 6px;color:#1f3a64}
+.cert .lead{margin:0;color:#4a5260}
+.cert .name{font:600 clamp(28px,5vw,44px)/1.15 "Source Serif 4",Georgia,serif;margin:14px auto 6px;padding-bottom:6px;border-bottom:2px solid #1f3a64;display:inline-block;min-width:60%}
+.cert .tname{font-weight:700;font-size:20px;margin:4px 0 22px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 20px}
+.stat{border:1px solid #cdd3dc;border-radius:8px;padding:12px 8px}
+.stat .k{font-size:13px;color:#5a6473}.stat .v{font-size:clamp(22px,4vw,32px);font-weight:700;white-space:nowrap;color:#1f3a64}
+.meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px;text-align:left;font-size:15px;margin:0 auto 18px;max-width:600px}
+.meta div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dotted #cdd3dc;padding:4px 0}
+.meta span:last-child{font-weight:600;text-align:right}
+.code{font:600 16px ui-monospace,Menlo,monospace;letter-spacing:.08em}
+.cert .foot{font-size:13px;color:#5a6473;margin:0}
+.certbar{max-width:860px;margin:16px auto 0;display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+@media(max-width:760px){.work.split{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1.2fr)}.tools-list li{grid-template-columns:1fr;gap:2px}}
+@media(max-width:600px){.stats{grid-template-columns:minmax(0,1fr)}.meta{grid-template-columns:minmax(0,1fr)}.nav .lbl{display:none}}
+@media print{body{background:#fff}.screen:not(#cert),.certbar{display:none!important}#cert{padding:0}.cert{border-width:8px;max-width:none}}
+@media(prefers-reduced-motion:no-preference){.choice{transition:background .12s,border-color .12s}}
+</style>
+</head>
+<body>
+
+<!-- 1. Sign in -->
+<section id="signin" class="screen on" aria-labelledby="t1">
+  <form class="card" id="signinForm" novalidate>
+    <h1 id="t1">Practice test</h1>
+    <p class="sub" id="testSub"></p>
+    <label class="field"><span>First and last name</span><input id="fName" autocomplete="name" required></label>
+    <label class="field"><span>Teacher or class period</span><input id="fClass" autocomplete="off"></label>
+    <label class="field" id="codeField" hidden><span>Test access code</span><input id="fCode" autocomplete="off"></label>
+    <p class="err" id="signErr" role="alert"></p>
+    <div class="row"><button class="primary" type="submit">Sign in</button></div>
+    <p class="small" style="margin-top:24px">This practice test does not save or send your answers anywhere. Closing or reloading the page ends the test.
+      <a href="#verify" id="verifyLink">Teachers: check a certificate code</a></p>
+  </form>
+</section>
+
+<!-- 2. Directions -->
+<section id="intro" class="screen" aria-labelledby="t2">
+  <div class="card">
+    <h1 id="t2">Directions</h1>
+    <p class="sub" id="introSub"></p>
+    <ul class="tools-list">
+      <li><b>Back / Next</b><span>Move between questions. You can also jump to any question with the numbered buttons at the bottom.</span></li>
+      <li><b>Flag for review</b><span>Marks a question you want to come back to. Flagged questions show a yellow dot.</span></li>
+      <li><b>Highlighter</b><span>Select words in a passage or question, then press Highlight. Press Clear highlights to remove them.</span></li>
+      <li><b>Eliminate</b><span>Press the ✕ beside an answer choice to cross it out. Press it again to bring it back.</span></li>
+      <li><b>Line reader</b><span>Shades the screen except for a band that follows your pointer, to help you keep your place.</span></li>
+      <li><b>Zoom</b><span>Makes the text larger.</span></li>
+      <li><b>Review &amp; submit</b><span>Shows which questions are answered, unanswered or flagged before you turn the test in.</span></li>
+    </ul>
+    <p>Your time starts when you press <b>Begin test</b>.</p>
+    <div class="row"><button class="primary" id="beginBtn">Begin test</button></div>
+  </div>
+</section>
+
+<!-- 3. Test window -->
+<section id="test" class="screen" aria-label="Test">
+  <header class="top">
+    <div class="who"><b id="hdrName"></b><span id="hdrTest"></span></div>
+    <button id="hlBtn" title="Highlight selected text">Highlight</button>
+    <button id="hlClear">Clear highlights</button>
+    <button id="readerBtn" aria-pressed="false">Line reader</button>
+    <button id="zoomBtn" aria-pressed="false">Zoom</button>
+    <button id="clockBtn" aria-pressed="false" title="Show or hide elapsed time"><span class="clock" id="clock">Show time</span></button>
+  </header>
+  <main class="work" id="work"></main>
+  <nav class="nav" aria-label="Question navigation">
+    <button id="prevBtn">‹ <span class="lbl">Back</span></button>
+    <div class="nums" id="nums"></div>
+    <button id="nextBtn"><span class="lbl">Next</span> ›</button>
+    <button class="primary" id="reviewBtn">Review</button>
+  </nav>
+  <div class="reader" id="reader"></div>
+</section>
+
+<!-- 4. Review -->
+<section id="review" class="screen" aria-labelledby="t4">
+  <div class="card" style="max-width:860px">
+    <h1 id="t4">Review your answers</h1>
+    <p class="sub" id="revSum"></p>
+    <div class="legend"><span>Select a question to return to it.</span></div>
+    <div class="grid" id="revGrid"></div>
+    <div class="row"><button id="backToTest">Return to test</button><button class="primary" id="submitBtn">Submit test</button></div>
+  </div>
+</section>
+
+<!-- 5. Certificate -->
+<section id="cert" class="screen" aria-label="Certificate of completion">
+  <div class="cert" id="certBox"></div>
+  <div class="certbar">
+    <button class="primary" id="printBtn">Print certificate</button>
+    <button id="copyBtn">Copy summary</button>
+  </div>
+  <p class="small" style="text-align:center" id="certNote">If printing doesn't open, take a screenshot of the certificate to turn in.</p>
+</section>
+
+<dialog id="confirmDlg">
+  <h2 style="margin-top:0">Submit your test?</h2>
+  <p id="confirmMsg"></p>
+  <p>After you submit, you cannot change your answers.</p>
+  <div class="row"><button id="noBtn">Go back</button><button class="primary" id="yesBtn">Submit</button></div>
+</dialog>
+
+<dialog id="verifyDlg">
+  <h2 style="margin-top:0">Check a certificate code</h2>
+  <p class="small">Type the values exactly as they appear on the student's certificate.</p>
+  <label class="field"><span>Student name</span><input id="vName"></label>
+  <label class="field"><span>Points earned</span><input id="vScore" inputmode="numeric"></label>
+  <label class="field"><span>Time taken (as shown, e.g. 23m 05s)</span><input id="vTime"></label>
+  <label class="field"><span>Submitted (as shown)</span><input id="vDate"></label>
+  <label class="field"><span>Verification code</span><input id="vCode"></label>
+  <p class="err" id="vOut" role="status"></p>
+  <div class="row"><button id="vClose">Close</button><button class="primary" id="vCheck">Check</button></div>
+</dialog>
+
+<script>
+/* =====================================================================
+   EDIT YOUR TEST HERE
+   ---------------------------------------------------------------------
+   type: "mc"     one correct choice        answer: index (0 = A)
+         "multi"  select all that apply      answer: [indexes]  (all-or-nothing)
+         "entry"  typed answer               answer: ["accepted", "answers"]
+   passage: id of a passage below (shows it in a left-hand pane)
+   points: optional, defaults to 1
+   ===================================================================== */
+const TEST = {
+  title: "Grade 8 Science — Practice Test",
+  accessCode: "",          // e.g. "LION42" to require a code at sign-in; "" for none
+  secret: "change-me",     // any word; makes certificate codes unique to your copy
+  showMissedOnCertificate: false,
+  passages: {
+    reef: { title: "Coral Reefs Under Stress", text: [
+      "Coral reefs cover less than one percent of the ocean floor, yet they support about a quarter of all known marine species. Reef-building corals are animals that live in partnership with tiny algae called zooxanthellae. The algae live inside the coral's tissue and use sunlight to make food through photosynthesis. In return, the coral gives the algae shelter and the carbon dioxide they need.",
+      "When ocean water stays warmer than normal for several weeks, corals become stressed and push the algae out of their tissue. Without the algae, the coral loses its color and most of its food supply. This is called coral bleaching. A bleached coral is still alive, and it can recover if temperatures return to normal quickly. If the warm water lasts too long, the coral starves and dies.",
+      "Scientists monitoring one reef recorded water temperature and the percent of coral that was bleached each month. In months when the average temperature was 28 °C, about 5% of the coral was bleached. When the average reached 30 °C, 40% was bleached, and at 31 °C, 70% was bleached."
+    ]}
+  },
+  questions: [
+    { type:"mc", passage:"reef", stem:"According to the passage, what do zooxanthellae provide to corals?",
+      choices:["Shelter from predators","Food made through photosynthesis","Calcium for building skeletons","Protection from warm water"], answer:1 },
+    { type:"mc", passage:"reef", stem:"Which claim is best supported by the data in the last paragraph?",
+      choices:["Coral bleaching is caused by pollution.","As water temperature increases, the percent of bleached coral increases.","Corals bleach only when the water is colder than 28 °C.","Bleached coral always dies within one month."], answer:1 },
+    { type:"multi", passage:"reef", stem:"Which TWO statements describe the relationship between corals and zooxanthellae?",
+      choices:["Both organisms benefit.","The algae harm the coral.","The coral supplies carbon dioxide to the algae.","The algae compete with the coral for sunlight.","The coral eats the algae for food."], answer:[0,2] },
+    { type:"entry", passage:"reef", stem:"Based on the data, what percent of coral was bleached when the average water temperature was 30 °C? Enter a number only.",
+      answer:["40","40%"] },
+    { type:"mc", stem:"A student pushes a 10 kg box with a force of 50 N. Friction is ignored. What is the acceleration of the box?",
+      choices:["0.2 m/s²","5 m/s²","40 m/s²","500 m/s²"], answer:1 },
+    { type:"mc", stem:"Which change is an example of a chemical change?",
+      choices:["Ice melting in a glass","Sugar dissolving in water","Iron nail rusting outdoors","Paper being cut into pieces"], answer:2 },
+    { type:"multi", stem:"Select ALL of the following that are renewable energy resources.",
+      choices:["Wind","Coal","Solar","Natural gas","Geothermal"], answer:[0,2,4] },
+    { type:"mc", stem:"Which layer of Earth is made mostly of liquid iron and nickel?",
+      choices:["Crust","Mantle","Outer core","Inner core"], answer:2 }
+  ]
+};
+/* ===================================================================== */
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const Q = TEST.questions, N = Q.length, LET = "ABCDEFGHIJ";
+const S = { name:"", klass:"", start:0, end:0, cur:0, ans:Array(N).fill(null), flag:new Set(), out:Q.map(()=>new Set()), hl:{}, leaves:0, showClock:false, reader:false, zoom:0, done:false };
+
+const show = id => { document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id)); window.scrollTo(0,0); };
+const fmtDur = ms => { const t = Math.round(ms/1000), h = Math.floor(t/3600), m = Math.floor(t%3600/60), s = t%60;
+  return (h ? h + "h " : "") + (h ? String(m).padStart(2,"0") : m) + "m " + String(s).padStart(2,"0") + "s"; };
+const fmtWhen = d => d.toLocaleDateString(undefined,{year:"numeric",month:"long",day:"numeric"}) + ", " + d.toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});
+const hash = str => { let h = 0x811c9dc5; for (const ch of str) { h ^= ch.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; }
+  return h.toString(36).toUpperCase().padStart(7,"0").slice(-7); };
+const certCode = (name, pts, time, when) => hash([TEST.secret, name.trim().toLowerCase().replace(/\s+/g," "), String(pts).trim(), time.trim(), when.trim()].join("|"));
+const answered = i => { const a = S.ans[i]; return Array.isArray(a) ? a.length > 0 : a !== null && a !== ""; };
+
+/* --- sign in --- */
+$("#testSub").textContent = TEST.title + " · " + N + " questions";
+$("#codeField").hidden = !TEST.accessCode;
+$("#signinForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const n = $("#fName").value.trim();
+  if (n.split(/\s+/).length < 2) { $("#signErr").textContent = "Enter your first and last name."; return; }
+  if (TEST.accessCode && $("#fCode").value.trim().toUpperCase() !== TEST.accessCode.toUpperCase()) { $("#signErr").textContent = "That access code is not correct."; return; }
+  S.name = n; S.klass = $("#fClass").value.trim();
+  $("#introSub").textContent = TEST.title + " · " + N + " questions";
+  show("intro"); $("#beginBtn").focus();
+});
+$("#beginBtn").addEventListener("click", () => {
+  S.start = Date.now();
+  $("#hdrName").textContent = S.name; $("#hdrTest").textContent = TEST.title + (S.klass ? " · " + S.klass : "");
+  show("test"); render(); tick(); setInterval(tick, 1000);
+});
+
+/* --- test rendering --- */
+function render() {
+  const q = Q[S.cur], p = q.passage && TEST.passages[q.passage], i = S.cur;
+  const work = $("#work");
+  work.className = "work" + (p ? " split" : "") + (S.zoom ? " zoom" + S.zoom : "");
+  let h = "";
+  if (p) h += `<article class="pane passage" data-k="p:${esc(q.passage)}"><h2>${esc(p.title)}</h2>${p.text.map(t => `<p>${esc(t)}</p>`).join("")}</article>`;
+  h += `<section class="pane"><div class="qhead"><span class="qnum">Question ${i+1} of ${N}</span>
+    <button class="flagbtn" id="flagBtn" aria-pressed="${S.flag.has(i)}">${S.flag.has(i) ? "Flagged" : "Flag for review"}</button></div>
+    <div class="stem" data-k="q:${i}">${esc(q.stem)}</div>`;
+  if (q.type === "entry") {
+    h += `<label class="small" for="entry">Your answer</label><br><input class="answer-in" id="entry" autocomplete="off" value="${esc(S.ans[i] ?? "")}">`;
+  } else {
+    if (q.type === "multi") h += `<p class="hint">Select all correct answers.</p>`;
+    const multi = q.type === "multi";
+    h += `<div class="choices" role="${multi ? "group" : "radiogroup"}">` + q.choices.map((c, j) => {
+      const sel = multi ? (S.ans[i] || []).includes(j) : S.ans[i] === j, out = S.out[i].has(j);
+      return `<label class="choice${sel ? " sel" : ""}${out ? " out" : ""}">
+        <input type="${multi ? "checkbox" : "radio"}" name="c${i}" value="${j}"${sel ? " checked" : ""}>
+        <span class="txt"><span class="let">${LET[j]}</span>${esc(c)}</span>
+        <button type="button" class="strike" data-j="${j}" aria-label="${out ? "Restore" : "Eliminate"} choice ${LET[j]}" title="${out ? "Restore" : "Eliminate"}">✕</button></label>`;
+    }).join("") + `</div>`;
+  }
+  h += `</section>`;
+  work.innerHTML = h;
+  work.querySelectorAll("[data-k]").forEach(el => { if (S.hl[el.dataset.k]) el.innerHTML = S.hl[el.dataset.k]; });
+  $("#prevBtn").disabled = i === 0; $("#nextBtn").disabled = i === N - 1;
+  renderNums();
+}
+function renderNums() {
+  $("#nums").innerHTML = Q.map((_, j) => `<button class="num${answered(j) ? " ans" : ""}${S.flag.has(j) ? " flg" : ""}${j === S.cur ? " cur" : ""}" data-go="${j}"
+    aria-label="Question ${j+1}${answered(j) ? ", answered" : ", not answered"}${S.flag.has(j) ? ", flagged" : ""}"${j === S.cur ? ' aria-current="step"' : ""}>${j+1}</button>`).join("");
+  $("#nums .cur")?.scrollIntoView({block:"nearest", inline:"nearest"});
+}
+const go = j => { S.cur = Math.max(0, Math.min(N - 1, j)); render(); $("#work .pane:last-child")?.scrollTo(0,0); };
+
+$("#work").addEventListener("click", e => {
+  const st = e.target.closest(".strike");
+  if (st) { e.preventDefault(); const j = +st.dataset.j, o = S.out[S.cur]; o.has(j) ? o.delete(j) : o.add(j); render(); return; }
+  if (e.target.closest("#flagBtn")) { S.flag.has(S.cur) ? S.flag.delete(S.cur) : S.flag.add(S.cur); render(); }
+});
+$("#work").addEventListener("change", e => {
+  const t = e.target, q = Q[S.cur];
+  if (t.name !== "c" + S.cur) return;
+  const j = +t.value;
+  if (q.type === "multi") { const a = new Set(S.ans[S.cur] || []); t.checked ? a.add(j) : a.delete(j); S.ans[S.cur] = [...a].sort(); }
+  else S.ans[S.cur] = j;
+  S.out[S.cur].delete(j); render();
+});
+$("#work").addEventListener("input", e => { if (e.target.id === "entry") { S.ans[S.cur] = e.target.value; renderNums(); } });
+$("#prevBtn").addEventListener("click", () => go(S.cur - 1));
+$("#nextBtn").addEventListener("click", () => go(S.cur + 1));
+$("#nums").addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) go(+b.dataset.go); });
+
+/* --- tools --- */
+$("#hlBtn").addEventListener("mousedown", e => e.preventDefault()); // keep the selection
+$("#hlBtn").addEventListener("click", () => {
+  const sel = window.getSelection(); if (!sel.rangeCount || sel.isCollapsed) return;
+  const r = sel.getRangeAt(0), host = r.commonAncestorContainer.nodeType === 1 ? r.commonAncestorContainer.closest("[data-k]") : r.commonAncestorContainer.parentElement.closest("[data-k]");
+  if (!host) return;
+  const walker = document.createTreeWalker(host, NodeFilter.SHOW_TEXT), nodes = [];
+  while (walker.nextNode()) if (r.intersectsNode(walker.currentNode)) nodes.push(walker.currentNode);
+  for (const n of nodes) {
+    let s = n === r.startContainer ? r.startOffset : 0, f = n === r.endContainer ? r.endOffset : n.length;
+    if (f <= s || n.parentElement.tagName === "MARK") continue;
+    const mid = n.splitText(s); mid.splitText(f - s);
+    const m = document.createElement("mark"); mid.replaceWith(m); m.append(mid);
+  }
+  sel.removeAllRanges(); S.hl[host.dataset.k] = host.innerHTML;
+});
+$("#hlClear").addEventListener("click", () => {
+  $("#work").querySelectorAll("[data-k]").forEach(el => delete S.hl[el.dataset.k]); render();
+});
+const reader = $("#reader");
+$("#readerBtn").addEventListener("click", e => { S.reader = !S.reader; e.currentTarget.setAttribute("aria-pressed", S.reader); reader.style.display = S.reader ? "block" : "none"; });
+document.addEventListener("pointermove", e => { if (S.reader) reader.style.top = (e.clientY - reader.offsetHeight / 2) + "px"; });
+$("#zoomBtn").addEventListener("click", e => { S.zoom = (S.zoom + 1) % 3; e.currentTarget.setAttribute("aria-pressed", S.zoom > 0); e.currentTarget.textContent = ["Zoom","Zoom 2×","Zoom off"][S.zoom]; render(); });
+$("#clockBtn").addEventListener("click", e => { S.showClock = !S.showClock; e.currentTarget.setAttribute("aria-pressed", S.showClock); tick(); });
+function tick() { if (!S.done) $("#clock").textContent = S.showClock ? fmtDur(Date.now() - S.start) : "Show time"; }
+document.addEventListener("visibilitychange", () => { if (document.hidden && S.start && !S.done) S.leaves++; });
+window.addEventListener("beforeunload", e => { if (S.start && !S.done) { e.preventDefault(); e.returnValue = ""; } });
+
+/* --- review & submit --- */
+$("#reviewBtn").addEventListener("click", () => {
+  const un = Q.filter((_, i) => !answered(i)).length;
+  $("#revSum").textContent = `${N - un} of ${N} answered · ${un} unanswered · ${S.flag.size} flagged`;
+  $("#revGrid").innerHTML = Q.map((_, i) => `<button data-go="${i}" class="${answered(i) ? "" : "un"}${S.flag.has(i) ? " flg" : ""}">
+    <b>Question ${i+1}</b><span class="st">${S.flag.has(i) ? "Flagged" : answered(i) ? "Answered" : "Not answered"}</span></button>`).join("");
+  show("review");
+});
+$("#revGrid").addEventListener("click", e => { const b = e.target.closest("[data-go]"); if (b) { show("test"); go(+b.dataset.go); } });
+$("#backToTest").addEventListener("click", () => show("test"));
+$("#submitBtn").addEventListener("click", () => {
+  const un = Q.filter((_, i) => !answered(i)).length;
+  $("#confirmMsg").textContent = un ? `You have ${un} unanswered question${un > 1 ? "s" : ""}.` : "You have answered every question.";
+  $("#confirmDlg").showModal();
+});
+$("#noBtn").addEventListener("click", () => $("#confirmDlg").close());
+$("#yesBtn").addEventListener("click", () => { $("#confirmDlg").close(); finish(); });
+
+function correct(q, a) {
+  if (q.type === "mc") return a === q.answer;
+  if (q.type === "multi") return Array.isArray(a) && a.length === q.answer.length && q.answer.every(x => a.includes(x));
+  const norm = v => String(v ?? "").trim().toLowerCase().replace(/[\s,]/g, "");
+  return q.answer.some(x => norm(x) === norm(a) || (norm(a) !== "" && !isNaN(norm(a)) && parseFloat(norm(x)) === parseFloat(norm(a))));
+}
+function finish() {
+  S.done = true; S.end = Date.now();
+  let pts = 0, max = 0; const missed = [];
+  Q.forEach((q, i) => { const w = q.points ?? 1; max += w; if (correct(q, S.ans[i])) pts += w; else missed.push(i + 1); });
+  const pct = Math.round(pts / max * 100), time = fmtDur(S.end - S.start), when = fmtWhen(new Date(S.end));
+  const code = certCode(S.name, pts, time, when);
+  const seal = `<svg class="seal" viewBox="0 0 100 100" aria-hidden="true"><g fill="#1f3a64">${Array.from({length:24},(_,k)=>`<path d="M50 2 L55 14 L45 14Z" transform="rotate(${k*15} 50 50)"/>`).join("")}</g>
+    <circle cx="50" cy="50" r="36" fill="#1f3a64"/><circle cx="50" cy="50" r="30" fill="none" stroke="#e0a100" stroke-width="2"/>
+    <path d="M36 51 l9 9 l19 -21" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const row = (k, v, cls="") => `<div><span>${k}</span><span class="${cls}">${esc(v)}</span></div>`;
+  $("#certBox").innerHTML = `${seal}<h1>Certificate of Completion</h1><p class="lead">This certifies that</p>
+    <div class="name">${esc(S.name)}</div><p class="lead">completed the practice test</p><p class="tname">${esc(TEST.title)}</p>
+    <div class="stats"><div class="stat"><div class="k">Score</div><div class="v">${pct}%</div></div>
+      <div class="stat"><div class="k">Points earned</div><div class="v">${pts} / ${max}</div></div>
+      <div class="stat"><div class="k">Time taken</div><div class="v">${time}</div></div></div>
+    <div class="meta">${row("Teacher / class", S.klass || "—")}${row("Questions answered", `${Q.filter((_, i) => answered(i)).length} of ${N}`)}
+      ${row("Started", fmtWhen(new Date(S.start)))}${row("Submitted", when)}
+      ${row("Left the test window", S.leaves + (S.leaves === 1 ? " time" : " times"))}${row("Verification code", code, "code")}
+      ${TEST.showMissedOnCertificate ? row("Questions missed", missed.join(", ") || "None") : ""}</div>
+    <p class="foot">Practice test only. No answers or scores were saved or sent.</p>`;
+  S.summary = `${S.name}${S.klass ? " (" + S.klass + ")" : ""} — ${TEST.title}\nScore: ${pct}% (${pts}/${max})\nTime taken: ${time}\nStarted: ${fmtWhen(new Date(S.start))}\nSubmitted: ${when}\nLeft test window: ${S.leaves}\nVerification code: ${code}`;
+  show("cert");
+}
+$("#printBtn").addEventListener("click", () => { try { window.print(); } catch (e) {} });
+$("#copyBtn").addEventListener("click", async e => {
+  try { await navigator.clipboard.writeText(S.summary); e.currentTarget.textContent = "Copied"; } catch (err) { e.currentTarget.textContent = "Copy not allowed here"; }
+});
+
+/* --- teacher verification --- */
+const openVerify = () => { $("#verifyDlg").showModal(); $("#vName").focus(); };
+$("#verifyLink").addEventListener("click", e => { e.preventDefault(); openVerify(); });
+if (location.hash === "#verify") openVerify();
+$("#vClose").addEventListener("click", () => $("#verifyDlg").close());
+$("#vCheck").addEventListener("click", () => {
+  const ok = certCode($("#vName").value, $("#vScore").value.split("/")[0], $("#vTime").value, $("#vDate").value) === $("#vCode").value.trim().toUpperCase();
+  const o = $("#vOut"); o.style.color = ok ? "var(--ok)" : "#c62828";
+  o.textContent = ok ? "Match — these values were produced by this test." : "No match. Check each value is typed exactly as shown, or the certificate was altered.";
+});
+}
+</script>
+</body>
+</html>
